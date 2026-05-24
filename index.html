@@ -1,0 +1,4653 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#09050a">
+  <title>Rebirth Gate</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #050407;
+      --ink: #fff8ef;
+      --soft: rgba(255, 248, 239, 0.72);
+      --dim: rgba(255, 248, 239, 0.48);
+      --line: rgba(255, 232, 196, 0.16);
+      --glass: rgba(14, 12, 18, 0.68);
+      --panel-top: rgba(24, 18, 26, 0.86);
+      --gold: #ffd37a;
+      --red: #ff496d;
+      --cyan: #8eeeff;
+      --violet: #b99cff;
+      --green: #8dffb1;
+      --focus-x: 58%;
+      --focus-y: 44%;
+      --energy: 0;
+      --warp-duration: 3200ms;
+      --direction-tone: var(--gold);
+      --page-pad: clamp(14px, 3.8vw, 56px);
+      --panel-width: clamp(318px, 28vw, 440px);
+      --machine-width: min(100%, 900px, 92svw);
+      --clock-size: min(clamp(190px, 34vw, 390px), 52svh);
+      --frame-h: 100vh;
+      --frame-h: 100dvh;
+      --vision-share: 0.54;
+      --panel-share: 0.46;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      width: 100%;
+      min-height: 100%;
+      background: var(--bg);
+      scrollbar-color: rgba(255, 211, 122, 0.42) rgba(5, 4, 7, 0.8);
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      overflow-y: hidden;
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at var(--focus-x) var(--focus-y), rgba(255, 211, 122, 0.16), transparent 29%),
+        radial-gradient(circle at 80% 12%, rgba(185, 156, 255, 0.11), transparent 27%),
+        radial-gradient(circle at 16% 85%, rgba(255, 73, 109, 0.12), transparent 30%),
+        linear-gradient(135deg, #09050a 0%, #14101d 48%, #030306 100%);
+    }
+
+    html.is-framed,
+    html.is-framed body {
+      min-height: 100%;
+      overscroll-behavior: contain;
+    }
+
+    @supports (min-height: 100svh) {
+      body,
+      .stage {
+        min-height: 100svh;
+      }
+    }
+
+    @supports (min-height: 100dvh) {
+      body,
+      .stage {
+        min-height: 100dvh;
+      }
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    body::before {
+      z-index: 7;
+      background:
+        radial-gradient(circle at var(--focus-x) var(--focus-y), transparent 0 25%, rgba(0, 0, 0, 0.22) 58%, rgba(0, 0, 0, 0.82) 100%),
+        linear-gradient(90deg, rgba(255, 73, 109, 0.05), transparent 25% 75%, rgba(142, 238, 255, 0.05));
+      mix-blend-mode: screen;
+    }
+
+    body::after {
+      z-index: 8;
+      opacity: 0.36;
+      background:
+        repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 5px),
+        radial-gradient(circle, transparent 50%, rgba(0, 0, 0, 0.52));
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+      contain: strict;
+    }
+
+    #matrix {
+      z-index: 1;
+      opacity: 0.22;
+      mix-blend-mode: screen;
+    }
+
+    #rift {
+      z-index: 2;
+      filter: saturate(1.2) contrast(1.06);
+    }
+
+    .stage {
+      position: relative;
+      z-index: 5;
+      width: min(100%, 1640px);
+      min-height: 100vh;
+      min-height: 100dvh;
+      min-height: var(--frame-h);
+      height: var(--frame-h);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(280px, var(--panel-width)) minmax(0, 1fr);
+      gap: clamp(18px, 4vw, 64px);
+      align-items: center;
+      overflow: hidden;
+      padding:
+        max(var(--page-pad), env(safe-area-inset-top))
+        max(var(--page-pad), env(safe-area-inset-right))
+        max(var(--page-pad), env(safe-area-inset-bottom))
+        max(var(--page-pad), env(safe-area-inset-left));
+    }
+
+    .panel,
+    .vision {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background:
+        linear-gradient(145deg, rgba(255, 255, 255, 0.075), transparent 22%),
+        linear-gradient(180deg, var(--panel-top), var(--glass));
+      box-shadow:
+        0 24px 80px rgba(0, 0, 0, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.09),
+        inset 0 -22px 52px rgba(0, 0, 0, 0.24),
+        /* Enhanced realism: multiple light sources for depth */
+        0 0 40px rgba(255, 211, 122, 0.1),
+        0 0 80px rgba(142, 238, 255, 0.05);
+      backdrop-filter: blur(18px);
+      min-width: 0;
+      min-height: 0;
+      contain: layout paint;
+      /* Enhanced realism: subtle inner glow */
+      position: relative;
+    }
+
+    .panel::before,
+    .vision::before {
+      /* Enhanced realism: inner light reflection */
+      pointer-events: none;
+    }
+
+    .panel::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.28;
+      background:
+        linear-gradient(90deg, transparent 0 48%, rgba(255, 232, 196, 0.05) 49% 51%, transparent 52%),
+        repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 11px);
+      mix-blend-mode: overlay;
+    }
+
+    .panel {
+      position: relative;
+      align-self: end;
+      overflow: auto;
+      max-height: calc(var(--frame-h) - (var(--page-pad) * 2));
+      overscroll-behavior: contain;
+      scrollbar-gutter: stable;
+      padding: clamp(16px, 2.3vw, 24px);
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      pointer-events: none;
+      border: 1px solid rgba(255, 232, 196, 0.08);
+      border-radius: 12px;
+      box-shadow:
+        -5px -5px 0 -3px rgba(255, 211, 122, 0.36),
+        5px -5px 0 -3px rgba(142, 238, 255, 0.22),
+        -5px 5px 0 -3px rgba(255, 73, 109, 0.26),
+        5px 5px 0 -3px rgba(185, 156, 255, 0.22);
+    }
+
+    .panel::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.28;
+      background:
+        linear-gradient(90deg, transparent 0 48%, rgba(255, 232, 196, 0.05) 49% 51%, transparent 52%),
+        repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 11px);
+      mix-blend-mode: overlay;
+    }
+
+    .panel > * {
+      position: relative;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: clamp(16px, 3vw, 26px);
+      min-width: 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      max-width: 100%;
+      color: var(--gold);
+      font-size: clamp(0.66rem, 1vw, 0.74rem);
+      font-weight: 950;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .brand::before {
+      content: "";
+      flex: 0 0 auto;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--red);
+      box-shadow: 0 0 22px var(--red);
+    }
+
+    .language {
+      flex: 0 0 auto;
+      width: 86px;
+      min-height: 34px;
+      padding: 0 8px;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+
+    .title {
+      margin: 0 0 10px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.45rem, 5.8vw, 5.4rem);
+      line-height: 0.88;
+      letter-spacing: 0;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+    }
+
+    .subtitle {
+      margin: 0 0 clamp(16px, 2.2vw, 22px);
+      color: var(--soft);
+      font-size: clamp(0.92rem, 1.2vw, 1rem);
+      line-height: 1.58;
+      overflow-wrap: anywhere;
+    }
+
+    .form {
+      display: grid;
+      gap: 11px;
+    }
+
+    .field {
+      display: grid;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    label {
+      color: var(--dim);
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    select,
+    input,
+    button {
+      width: 100%;
+      min-width: 0;
+      min-height: 46px;
+      border: 1px solid rgba(255, 232, 196, 0.18);
+      border-radius: 9px;
+      color: var(--ink);
+      background: rgba(0, 0, 0, 0.26);
+      font: inherit;
+      font-size: 1rem;
+      outline: none;
+      transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      /* Enhanced realism: subtle texture */
+      background-blend-mode: overlay;
+    }
+
+    select,
+    input {
+      padding: 0 12px;
+      /* Enhanced realism: inner shadow for depth */
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    option {
+      color: #120d14;
+    }
+
+    select:focus,
+    input:focus {
+      border-color: rgba(255, 211, 122, 0.86);
+      box-shadow:
+        0 0 0 4px rgba(255, 211, 122, 0.12),
+        inset 0 1px 2px rgba(0, 0, 0, 0.2),
+        /* Enhanced realism: outer glow */
+        0 0 8px rgba(255, 211, 122, 0.3);
+    }
+
+    input::placeholder {
+      color: rgba(255, 248, 239, 0.36);
+    }
+
+    select:hover,
+    input:hover {
+      /* Enhanced realism: hover state */
+      border-color: rgba(255, 211, 122, 0.3);
+      background: rgba(0, 0, 0, 0.32);
+    }
+
+    select:active,
+    input:active {
+      /* Enhanced realism: pressed state */
+      transform: translateY(1px);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .smart-suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      min-height: 0;
+    }
+
+    .suggestion-chip {
+      width: auto;
+      min-height: 30px;
+      padding: 0 10px;
+      border: 1px solid rgba(255, 211, 122, 0.26);
+      border-radius: 999px;
+      color: rgba(255, 248, 239, 0.76);
+      background: rgba(255, 211, 122, 0.08);
+      cursor: pointer;
+      font-size: 0.74rem;
+      font-weight: 850;
+      line-height: 1.2;
+      transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+    }
+
+    .suggestion-chip:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255, 211, 122, 0.58);
+      background: rgba(255, 211, 122, 0.18);
+    }
+
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 2px solid rgba(255, 211, 122, 0.9);
+      outline-offset: 2px;
+    }
+
+    .launch {
+      position: relative;
+      min-height: 52px;
+      overflow: hidden;
+      cursor: pointer;
+      border: 0;
+      color: #19080e;
+      background: linear-gradient(90deg, var(--red), var(--gold) 48%, var(--cyan));
+      font-weight: 950;
+      font-size: 0.96rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      box-shadow:
+        0 16px 46px rgba(255, 73, 109, 0.22),
+        0 0 30px rgba(255, 211, 122, 0.14),
+        /* Enhanced realism: subtle inner shadow for depth */
+        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      /* Enhanced realism: tactile feedback */
+      touch-action: manipulation;
+    }
+
+    .launch::before {
+      content: "";
+      position: absolute;
+      inset: -130% -45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.78), transparent);
+      transform: translateX(-76%) rotate(16deg);
+      transition: transform 650ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .launch:hover {
+      /* Enhanced realism: lift effect on hover */
+      transform: translateY(-2px);
+      box-shadow:
+        0 20px 50px rgba(255, 73, 109, 0.28),
+        0 0 35px rgba(255, 211, 122, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    .launch:hover::before {
+      transform: translateX(76%) rotate(16deg);
+    }
+
+    .launch:active {
+      /* Enhanced realism: pressed state */
+      transform: translateY(0);
+      box-shadow:
+        0 8px 25px rgba(255, 73, 109, 0.2),
+        0 0 20px rgba(255, 211, 122, 0.12),
+        inset 0 2px 4px rgba(0, 0, 0, 0.15),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    .launch:disabled {
+      cursor: wait;
+      filter: brightness(1.18) saturate(1.32);
+      transform: none;
+      box-shadow:
+        0 8px 20px rgba(255, 73, 109, 0.15),
+        0 0 15px rgba(255, 211, 122, 0.08);
+    }
+
+    .sound-toggle {
+      min-height: 40px;
+      border-color: rgba(255, 232, 196, 0.14);
+      color: rgba(255, 248, 239, 0.76);
+      background: rgba(255, 255, 255, 0.045);
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .sound-toggle[aria-pressed="true"] {
+      color: var(--gold);
+      border-color: rgba(255, 211, 122, 0.32);
+      box-shadow: inset 0 0 18px rgba(255, 211, 122, 0.08);
+    }
+
+    .meter {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .meter-track {
+      height: 9px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .meter-fill {
+      display: block;
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--red), var(--gold), var(--cyan));
+      box-shadow: 0 0 22px rgba(255, 211, 122, 0.62);
+      transition: width 280ms ease;
+    }
+
+    .meter-text {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--dim);
+      font-size: 0.74rem;
+      font-weight: 850;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .history-panel {
+      display: grid;
+      gap: 8px;
+      max-height: 150px;
+      overflow: auto;
+      margin-top: 14px;
+      padding: 11px;
+      border: 1px solid rgba(255, 232, 196, 0.13);
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.24);
+      box-shadow: inset 0 0 18px rgba(255, 211, 122, 0.035);
+    }
+
+    .history-title {
+      color: var(--gold);
+      font-size: 0.72rem;
+      font-weight: 950;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .history-list {
+      display: grid;
+      gap: 7px;
+    }
+
+    .history-item {
+      display: grid;
+      gap: 2px;
+      padding-top: 7px;
+      border-top: 1px solid rgba(255, 232, 196, 0.1);
+      color: rgba(255, 248, 239, 0.72);
+      font-size: 0.78rem;
+      line-height: 1.35;
+    }
+
+    .history-item:first-child {
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    .history-item small {
+      color: rgba(255, 248, 239, 0.44);
+      font-size: 0.68rem;
+    }
+
+    .ai-panel {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px solid rgba(142, 238, 255, 0.2);
+      border-radius: 10px;
+      background:
+        linear-gradient(135deg, rgba(142, 238, 255, 0.08), transparent 42%),
+        rgba(0, 0, 0, 0.25);
+      box-shadow:
+        inset 0 0 22px rgba(142, 238, 255, 0.035),
+        0 0 20px rgba(142, 238, 255, 0.055);
+    }
+
+    .ai-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--cyan);
+      font-size: 0.72rem;
+      font-weight: 950;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .ai-status {
+      min-width: 44px;
+      color: var(--gold);
+      text-align: right;
+    }
+
+    .ai-thought,
+    .ai-advice {
+      margin: 0;
+      color: rgba(255, 248, 239, 0.72);
+      font-size: 0.78rem;
+      line-height: 1.42;
+    }
+
+    .ai-advice {
+      color: rgba(255, 211, 122, 0.82);
+    }
+
+    .ai-trace {
+      display: grid;
+      gap: 4px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      color: rgba(142, 238, 255, 0.72);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.68rem;
+      line-height: 1.35;
+    }
+
+    .ai-trace li {
+      overflow-wrap: anywhere;
+    }
+
+    .ai-confidence {
+      height: 5px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .ai-confidence span {
+      display: block;
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--cyan), var(--gold));
+      box-shadow: 0 0 14px rgba(142, 238, 255, 0.45);
+      transition: width 240ms ease;
+    }
+
+    .vision {
+      position: relative;
+      justify-self: stretch;
+      max-height: calc(var(--frame-h) - (var(--page-pad) * 2));
+      min-height: 0;
+      padding: clamp(16px, 2.6vw, 28px);
+      overflow: hidden;
+      transform-style: preserve-3d;
+    }
+
+    .vision::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.14;
+      background:
+        radial-gradient(circle at 18% 24%, rgba(255, 232, 196, 0.9) 0 1px, transparent 1.6px),
+        radial-gradient(circle at 78% 42%, rgba(255, 232, 196, 0.75) 0 1px, transparent 1.7px),
+        radial-gradient(circle at 58% 82%, rgba(142, 238, 255, 0.55) 0 1px, transparent 1.8px);
+      background-size: 120px 120px, 170px 170px, 210px 210px;
+      animation: dustDrift 18s linear infinite;
+    }
+
+    .vision::after {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      pointer-events: none;
+      border: 1px solid rgba(255, 232, 196, 0.08);
+      border-radius: 13px;
+      background:
+        linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.04) 48% 52%, transparent),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 9px);
+      mix-blend-mode: screen;
+      opacity: 0.45;
+    }
+
+    .gate {
+      position: relative;
+      width: min(100%, 900px);
+      width: var(--machine-width);
+      aspect-ratio: 1.45;
+      max-height: min(58vh, 620px);
+      max-height: min(58svh, 620px);
+      margin: 0 auto clamp(14px, 2.2vw, 24px);
+      display: grid;
+      place-items: center;
+      isolation: isolate;
+      filter: drop-shadow(0 24px 46px rgba(0, 0, 0, 0.36));
+      backface-visibility: hidden;
+    }
+
+    .gate::before {
+      content: "";
+      position: absolute;
+      inset: 4% 3%;
+      z-index: -3;
+      border: 1px solid rgba(255, 232, 196, 0.18);
+      border-radius: 24px;
+      background:
+        linear-gradient(135deg, rgba(255, 248, 239, 0.08), transparent 18% 72%, rgba(0, 0, 0, 0.36)),
+        repeating-linear-gradient(90deg, transparent 0 34px, rgba(255, 232, 196, 0.035) 35px 36px),
+        radial-gradient(ellipse at 50% 48%, rgba(255, 248, 239, 0.05), transparent 34%),
+        linear-gradient(90deg, transparent 0 7%, rgba(255, 211, 122, 0.1) 7% 8%, transparent 8% 92%, rgba(142, 238, 255, 0.08) 92% 93%, transparent 93%),
+        linear-gradient(180deg, rgba(37, 31, 35, 0.92), rgba(4, 4, 7, 0.72));
+      box-shadow:
+        inset 0 1px 0 rgba(255, 248, 239, 0.16),
+        inset 0 -36px 90px rgba(0, 0, 0, 0.58),
+        inset 0 0 0 12px rgba(255, 248, 239, 0.018),
+        0 24px 80px rgba(0, 0, 0, 0.38),
+        /* Enhanced realism: multiple light sources for depth */
+        0 0 100px rgba(255, 211, 122, 0.15),
+        0 0 150px rgba(142, 238, 255, 0.1),
+        0 0 200px rgba(255, 73, 109, 0.08);
+      transform: perspective(1000px) rotateX(6deg);
+      /* Enhanced realism: subtle environment reflection */
+      background-blend-mode: overlay;
+    }
+
+    .gate::after {
+      content: "";
+      position: absolute;
+      inset: auto 8% 6%;
+      z-index: -2;
+      height: 13%;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(255, 211, 122, 0.28), rgba(142, 238, 255, 0.05) 44%, transparent 72%);
+      filter: blur(8px);
+      /* Enhanced realism: ambient glow with falloff */
+      box-shadow:
+        0 0 30px rgba(255, 211, 122, 0.2),
+        0 0 60px rgba(142, 238, 255, 0.15),
+        0 0 90px rgba(255, 73, 109, 0.1);
+    }
+
+    .gate::after {
+      content: "";
+      position: absolute;
+      inset: auto 8% 6%;
+      z-index: -2;
+      height: 13%;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(255, 211, 122, 0.28), rgba(142, 238, 255, 0.05) 44%, transparent 72%);
+      filter: blur(8px);
+    }
+
+    .case {
+      position: absolute;
+      inset: 5% 8%;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 232, 196, 0.26);
+      background:
+        radial-gradient(circle, transparent 0 48%, rgba(255, 211, 122, 0.11) 49% 52%, rgba(0, 0, 0, 0.34) 53% 56%, transparent 57%),
+        repeating-conic-gradient(from 0deg, rgba(255, 232, 196, 0.16) 0 1.5deg, transparent 1.5deg 9deg),
+        conic-gradient(from 18deg, rgba(255, 232, 196, 0.18), rgba(142, 238, 255, 0.1), rgba(255, 73, 109, 0.1), rgba(255, 232, 196, 0.18));
+      box-shadow:
+        inset 0 1px 0 rgba(255, 248, 239, 0.18),
+        inset 0 0 34px rgba(255, 255, 255, 0.07),
+        inset 0 -28px 90px rgba(0, 0, 0, 0.42),
+        0 0 46px rgba(255, 211, 122, 0.11);
+    }
+
+    .case::before,
+    .case::after {
+      content: "";
+      position: absolute;
+      inset: 9%;
+      border-radius: inherit;
+      pointer-events: none;
+    }
+
+    .case::before {
+      border: 1px solid rgba(255, 232, 196, 0.14);
+      background:
+        repeating-conic-gradient(from 2deg, transparent 0 10deg, rgba(255, 232, 196, 0.08) 10deg 11deg, transparent 11deg 18deg);
+      -webkit-mask: radial-gradient(circle, transparent 0 61%, #000 62% 73%, transparent 74%);
+      mask: radial-gradient(circle, transparent 0 61%, #000 62% 73%, transparent 74%);
+    }
+
+    .case::after {
+      inset: 18%;
+      border: 1px solid rgba(142, 238, 255, 0.08);
+      box-shadow:
+        inset 0 0 22px rgba(142, 238, 255, 0.08),
+        0 0 calc(18px + var(--energy) * 0.45px) rgba(255, 211, 122, 0.24),
+        0 0 calc(18px + var(--energy) * 0.45px) color-mix(in srgb, var(--direction-tone), transparent 35%);
+    }
+
+    .screw {
+      position: absolute;
+      width: clamp(8px, 1.25vw, 14px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 232, 196, 0.28);
+      background:
+        linear-gradient(90deg, transparent 42%, rgba(255, 248, 239, 0.42) 43% 57%, transparent 58%),
+        radial-gradient(circle at 35% 30%, rgba(255, 248, 239, 0.7), rgba(255, 211, 122, 0.28) 38%, rgba(0, 0, 0, 0.42) 78%);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.42);
+    }
+
+    .screw.tl { left: 10%; top: 13%; transform: rotate(28deg); }
+    .screw.tr { right: 10%; top: 13%; transform: rotate(-18deg); }
+    .screw.bl { left: 10%; bottom: 13%; transform: rotate(-42deg); }
+    .screw.br { right: 10%; bottom: 13%; transform: rotate(36deg); }
+
+    .time-core {
+      position: relative;
+      width: calc(var(--clock-size) * 1.34);
+      max-width: 86%;
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      isolation: isolate;
+    }
+
+    #clockParticles {
+      position: absolute;
+      inset: -9%;
+      z-index: 4;
+      width: 118%;
+      height: 118%;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      opacity: 0.86;
+    }
+
+    .film-vortex,
+    .film-vortex::before,
+    .film-vortex::after {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .film-vortex {
+      inset: 0;
+      z-index: -2;
+      border: 1px solid rgba(255, 232, 196, 0.32);
+      background:
+        repeating-conic-gradient(from 0deg, rgba(255, 248, 239, 0.58) 0 1.5deg, transparent 1.5deg 7deg),
+        radial-gradient(circle, transparent 0 42%, rgba(0, 0, 0, 0.72) 43% 47%, rgba(255, 232, 196, 0.16) 48% 50%, rgba(0, 0, 0, 0.5) 51% 58%, transparent 59%),
+        conic-gradient(from 18deg, rgba(255, 73, 109, 0.22), rgba(255, 211, 122, 0.36), rgba(142, 238, 255, 0.27), rgba(255, 73, 109, 0.22));
+      box-shadow:
+        inset 0 1px 0 rgba(255, 248, 239, 0.18),
+        inset 0 0 42px rgba(0, 0, 0, 0.76),
+        0 0 calc(34px + var(--energy) * 0.58px) rgba(255, 211, 122, 0.24);
+      animation: filmSpin 34s linear infinite;
+    }
+
+    .film-vortex::before {
+      content: "";
+      inset: 8%;
+      border: clamp(8px, 1.45vw, 16px) dotted rgba(5, 4, 7, 0.82);
+      outline: 1px solid rgba(255, 232, 196, 0.24);
+      outline-offset: -8px;
+      background:
+        repeating-conic-gradient(from 4deg, transparent 0 10deg, rgba(0, 0, 0, 0.62) 10deg 13deg),
+        radial-gradient(circle, transparent 0 49%, rgba(255, 248, 239, 0.14) 50% 52%, transparent 53%);
+      box-shadow:
+        inset 0 0 32px rgba(0, 0, 0, 0.58),
+        0 0 18px rgba(142, 238, 255, 0.08);
+    }
+
+    .film-vortex::after {
+      content: "";
+      inset: 22%;
+      border: 1px dashed rgba(142, 238, 255, 0.34);
+      background:
+        radial-gradient(circle, rgba(255, 211, 122, 0.2) 0 6%, transparent 8%),
+        conic-gradient(from 90deg, transparent, rgba(142, 238, 255, 0.28), transparent 42%, rgba(255, 73, 109, 0.22), transparent 72%);
+      filter: blur(0.2px);
+      animation: filmSpin 12s linear infinite reverse;
+    }
+
+    .clock-face {
+      position: relative;
+      width: clamp(190px, 34vw, 390px);
+      width: var(--clock-size);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 232, 196, 0.36);
+      background:
+        repeating-radial-gradient(circle, rgba(255, 232, 196, 0.045) 0 1px, transparent 1px 12px),
+        radial-gradient(circle at 50% 50%, rgba(255, 248, 239, 0.95) 0 2.5%, rgba(255, 211, 122, 0.34) 3% 9%, transparent 10%),
+        radial-gradient(circle, rgba(255, 248, 239, 0.05) 0 52%, rgba(255, 211, 122, 0.1) 53% 57%, rgba(0, 0, 0, 0.44) 58%),
+        repeating-conic-gradient(from -1deg, rgba(255, 232, 196, 0.34) 0 1deg, transparent 1deg 6deg),
+        radial-gradient(circle at 42% 30%, rgba(255, 255, 255, 0.16), transparent 38%),
+        rgba(14, 10, 13, 0.82);
+      box-shadow:
+        0 0 calc(34px + var(--energy) * 0.38px) rgba(255, 211, 122, 0.42),
+        0 0 calc(92px + var(--energy) * 0.56px) rgba(255, 73, 109, 0.16),
+        0 18px 45px rgba(0, 0, 0, 0.36),
+        inset 0 0 28px rgba(255, 255, 255, 0.12),
+        inset 0 0 80px rgba(0, 0, 0, 0.46),
+        /* Enhanced realism: material texture and depth */
+        inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+        0 0 2px rgba(255, 255, 255, 0.03);
+      overflow: hidden;
+      backface-visibility: hidden;
+      will-change: transform, filter;
+      isolation: isolate;
+      /* Enhanced realism: subtle material texture */
+      background-blend-mode: overlay;
+    }
+
+    .clock-face::before {
+      content: "";
+      position: absolute;
+      inset: 8%;
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 232, 196, 0.18);
+      animation: clockOrbit 24s linear infinite;
+      /* Enhanced realism: subtle texture overlay */
+      background-image:
+        radial-gradient(circle at 50% 50%, transparent 0%, rgba(0, 0, 0, 0.02) 50%);
+      mix-blend-mode: soft-light;
+    }
+
+    .clock-face .patina {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0.36;
+      background:
+        radial-gradient(circle at 32% 38%, rgba(255, 73, 109, 0.13), transparent 14%),
+        radial-gradient(circle at 68% 72%, rgba(255, 211, 122, 0.11), transparent 16%),
+        repeating-linear-gradient(105deg, transparent 0 16px, rgba(0, 0, 0, 0.1) 17px 18px);
+      mix-blend-mode: multiply;
+      /* Enhanced realism: aged metal texture */
+      background-blend-mode: overlay;
+    }
+
+    .clock-face canvas {
+      position: absolute;
+    }
+
+    .clock-face .patina {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0.36;
+      background:
+        radial-gradient(circle at 32% 38%, rgba(255, 73, 109, 0.13), transparent 14%),
+        radial-gradient(circle at 68% 72%, rgba(255, 211, 122, 0.11), transparent 16%),
+        repeating-linear-gradient(105deg, transparent 0 16px, rgba(0, 0, 0, 0.1) 17px 18px);
+      mix-blend-mode: multiply;
+    }
+
+    .clock-face::before {
+      content: "";
+      position: absolute;
+      inset: 8%;
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 232, 196, 0.18);
+      animation: clockOrbit 24s linear infinite;
+    }
+
+    .clock-face::after {
+      content: "";
+      position: absolute;
+      inset: 15%;
+      border-radius: 50%;
+      border: 1px solid rgba(142, 238, 255, 0.14);
+      background:
+        linear-gradient(125deg, rgba(255, 255, 255, 0.2), transparent 22% 62%, rgba(255, 255, 255, 0.06)),
+        radial-gradient(ellipse at 32% 22%, rgba(255, 255, 255, 0.18), transparent 32%);
+      box-shadow:
+        inset 0 0 28px rgba(142, 238, 255, 0.1),
+        inset 18px 24px 40px rgba(255, 255, 255, 0.035);
+      pointer-events: none;
+    }
+
+    .numeral {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 2.4em;
+      margin-left: -1.2em;
+      margin-top: -0.6em;
+      color: rgba(255, 248, 239, 0.84);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(0.86rem, 2vw, 1.28rem);
+      line-height: 1.2;
+      text-align: center;
+      text-shadow: 0 0 12px rgba(255, 211, 122, 0.38);
+      transform: rotate(var(--angle)) translateY(-8.9em) rotate(calc(var(--angle) * -1));
+    }
+
+    .hand {
+      position: absolute;
+      left: 50%;
+      top: auto;
+      bottom: 50%;
+      border-radius: 999px;
+      transform-origin: 50% 100%;
+      transform: translateX(-50%) rotate(var(--angle, 0deg));
+      transition: transform var(--hand-duration, 900ms) cubic-bezier(.12, .82, .18, 1);
+      box-shadow:
+        0 0 16px rgba(255, 211, 122, 0.3),
+        6px 10px 12px rgba(0, 0, 0, 0.28);
+      will-change: transform;
+    }
+
+    .hand.hour {
+      z-index: 3;
+      width: 10px;
+      height: 24%;
+      background: linear-gradient(180deg, rgba(255, 248, 239, 0.98), rgba(255, 211, 122, 0.78));
+    }
+
+    .hand.minute {
+      z-index: 4;
+      width: 4px;
+      height: 40%;
+      background: linear-gradient(180deg, rgba(142, 238, 255, 0.95), rgba(255, 248, 239, 0.64));
+    }
+
+    .hand.second {
+      z-index: 5;
+      width: 2px;
+      height: 43%;
+      background: var(--red);
+      box-shadow: 0 0 18px rgba(255, 73, 109, 0.75);
+    }
+
+    .hand::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 100%;
+      width: 1px;
+      height: 30%;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--direction-tone), transparent 35%));
+      opacity: clamp(0.1, var(--energy) / 120, 0.75);
+      filter: blur(2px);
+    }
+
+    body.warping .hand {
+      transition-timing-function: cubic-bezier(.08, .84, .1, 1);
+    }
+
+    .pin {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      z-index: 8;
+      width: 18px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff8ef, var(--gold) 42%, #5b281d 70%);
+      transform: translate(-50%, -50%);
+      box-shadow: 0 0 24px rgba(255, 211, 122, 0.7);
+    }
+
+    .pin::after {
+      content: "";
+      position: absolute;
+      inset: 34%;
+      border-radius: 50%;
+      background: rgba(60, 28, 18, 0.8);
+      box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.25);
+    }
+
+    .gear {
+      position: absolute;
+      width: clamp(54px, 9vw, 105px);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 232, 196, 0.36);
+      background:
+        radial-gradient(circle at 36% 28%, rgba(255, 248, 239, 0.5), transparent 18%),
+        radial-gradient(circle, rgba(5, 4, 7, 0.98) 0 18%, rgba(255, 211, 122, 0.24) 19% 28%, transparent 29% 36%, rgba(0, 0, 0, 0.55) 37% 45%, rgba(255, 211, 122, 0.2) 46% 58%, transparent 59%),
+        repeating-conic-gradient(from 0deg, rgba(255, 232, 196, 0.62) 0 5deg, rgba(70, 44, 30, 0.82) 5deg 9deg, transparent 9deg 14deg),
+        conic-gradient(from 20deg, rgba(255, 232, 196, 0.32), rgba(142, 238, 255, 0.12), rgba(0, 0, 0, 0.38), rgba(255, 232, 196, 0.32));
+      clip-path: polygon(50% 0, 56% 8%, 64% 3%, 68% 12%, 77% 10%, 79% 20%, 88% 23%, 86% 33%, 96% 39%, 91% 48%, 100% 56%, 91% 63%, 95% 73%, 84% 77%, 83% 88%, 72% 88%, 66% 97%, 57% 92%, 50% 100%, 43% 92%, 34% 97%, 28% 88%, 17% 88%, 16% 77%, 5% 73%, 9% 63%, 0 56%, 9% 48%, 4% 39%, 14% 33%, 12% 23%, 21% 20%, 23% 10%, 32% 12%, 36% 3%, 44% 8%);
+      box-shadow:
+        0 0 28px rgba(255, 211, 122, 0.18),
+        0 10px 20px rgba(0, 0, 0, 0.34),
+        inset 0 1px 0 rgba(255, 248, 239, 0.28),
+        inset 0 -18px 26px rgba(0, 0, 0, 0.42),
+        /* Enhanced realism: material texture and highlights */
+        inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+        0 0 2px rgba(255, 255, 255, 0.04);
+      animation: clockOrbit 16s linear infinite;
+      will-change: rotate;
+      /* Enhanced realism: subtle metallic texture */
+      background-blend-mode: overlay;
+    }
+
+    .gear::before,
+    .gear::after {
+      content: "";
+      position: absolute;
+      inset: 18%;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .gear::before {
+      border: 1px solid rgba(255, 232, 196, 0.32);
+      background:
+        radial-gradient(circle, transparent 0 26%, rgba(5, 4, 7, 0.92) 27% 39%, transparent 40%),
+        repeating-conic-gradient(from 0deg, rgba(5, 4, 7, 0.7) 0 5deg, transparent 5deg 30deg);
+      box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.62);
+    }
+
+    .gear::after {
+      inset: 42%;
+      background: radial-gradient(circle, rgba(255, 248, 239, 0.78), rgba(255, 211, 122, 0.42) 42%, rgba(0, 0, 0, 0.66) 70%);
+      box-shadow: 0 0 12px rgba(255, 211, 122, 0.34);
+    }
+
+    .gear.a { left: 7%; bottom: 14%; }
+    .gear.b { right: 8%; top: 16%; animation-direction: reverse; animation-duration: 22s; }
+    .gear.c { right: 20%; bottom: 10%; width: clamp(38px, 6vw, 74px); animation-duration: 12s; }
+
+    @supports not (clip-path: polygon(50% 0, 56% 8%, 64% 3%)) {
+      .gear {
+        clip-path: none;
+        border-style: dashed;
+      }
+    }
+
+    .coil {
+      position: absolute;
+      width: clamp(52px, 8vw, 104px);
+      height: clamp(112px, 16vw, 190px);
+      border: 1px solid rgba(255, 232, 196, 0.14);
+      border-radius: 999px;
+      background:
+        repeating-linear-gradient(0deg, transparent 0 8px, rgba(255, 232, 196, 0.18) 8px 10px, transparent 10px 16px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.08), transparent 36% 64%, rgba(0, 0, 0, 0.28));
+      box-shadow:
+        inset 0 0 24px rgba(0, 0, 0, 0.38),
+        0 0 calc(12px + var(--energy) * 0.38px) rgba(255, 211, 122, 0.28),
+        0 0 calc(12px + var(--energy) * 0.38px) color-mix(in srgb, var(--direction-tone), transparent 55%);
+      opacity: 0.72;
+      will-change: opacity, filter;
+    }
+
+    .coil.left {
+      left: 2.5%;
+      top: 50%;
+      transform: translateY(-50%) rotate(-6deg);
+    }
+
+    .coil.right {
+      right: 2.5%;
+      top: 50%;
+      transform: translateY(-50%) rotate(6deg);
+    }
+
+    .coil::after {
+      content: "";
+      position: absolute;
+      inset: 18% 30%;
+      border-radius: inherit;
+      background: var(--direction-tone);
+      filter: blur(14px);
+      opacity: clamp(0.08, var(--energy) / 130, 0.58);
+    }
+
+    .time-direction {
+      position: absolute;
+      left: 50%;
+      bottom: 9%;
+      transform: translateX(-50%);
+      min-height: 28px;
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid rgba(255, 232, 196, 0.16);
+      border-radius: 999px;
+      padding: 0 10px;
+      color: rgba(255, 248, 239, 0.72);
+      background: rgba(0, 0, 0, 0.24);
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      box-shadow:
+        inset 0 0 18px rgba(255, 255, 255, 0.035),
+        0 0 18px rgba(255, 211, 122, 0.18),
+        0 0 18px color-mix(in srgb, var(--direction-tone), transparent 72%);
+    }
+
+    .thread {
+      position: absolute;
+      left: 3%;
+      right: 3%;
+      top: 50%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(255, 73, 109, 0.98), rgba(255, 211, 122, 0.9), transparent);
+      box-shadow: 0 0 22px rgba(255, 73, 109, 0.65);
+      transform: rotate(-7deg);
+      opacity: 0.9;
+    }
+
+    .ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 232, 196, 0.16);
+      box-shadow: inset 0 0 38px rgba(255, 255, 255, 0.06), 0 0 44px rgba(255, 211, 122, 0.12);
+    }
+
+    .ring.outer {
+      inset: 9% 8%;
+      background:
+        repeating-conic-gradient(from 0deg, rgba(255, 232, 196, 0.2) 0 2deg, transparent 2deg 11deg),
+        radial-gradient(circle, transparent 0 58%, rgba(255, 255, 255, 0.05) 59% 62%, transparent 63%);
+      animation: spin 30s linear infinite;
+    }
+
+    .ring.middle {
+      inset: 18% 17%;
+      border-style: dashed;
+      opacity: 0.78;
+      animation: spin 20s linear infinite reverse;
+    }
+
+    .shard {
+      position: absolute;
+      width: clamp(34px, 5vw, 62px);
+      max-width: 9%;
+      aspect-ratio: 0.72;
+      clip-path: polygon(45% 0, 100% 32%, 74% 100%, 0 72%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: linear-gradient(145deg, rgba(142, 238, 255, 0.28), rgba(255, 255, 255, 0.04));
+      box-shadow: 0 0 24px rgba(142, 238, 255, 0.14);
+      opacity: 0.76;
+      animation: floatShard 5s ease-in-out infinite;
+    }
+
+    .shard.a { right: 11%; top: 22%; transform: rotate(16deg); }
+    .shard.b { left: 18%; top: 23%; transform: rotate(-18deg); animation-delay: -1.4s; }
+    .shard.c { right: 20%; bottom: 13%; transform: rotate(36deg); animation-delay: -2.2s; }
+
+    .lanterns {
+      position: absolute;
+      right: 6%;
+      top: 8%;
+      display: grid;
+      gap: 8px;
+    }
+
+    .lanterns i {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 18px currentColor;
+    }
+
+    .lanterns i:nth-child(2) {
+      color: var(--red);
+      background: var(--red);
+      animation: blink 1.7s steps(2, jump-none) infinite;
+    }
+
+    .lanterns i:nth-child(3) {
+      color: var(--cyan);
+      background: var(--cyan);
+      opacity: 0.62;
+    }
+
+    .result {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      gap: 10px;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: clamp(2px, 0.6vw, 8px);
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .result-head {
+      display: grid;
+      gap: 10px;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .result-scroll {
+      min-height: 74px;
+      max-height: clamp(92px, 16svh, 190px);
+      overflow: auto;
+      overscroll-behavior: contain;
+      padding: 10px 12px;
+      border: 1px solid rgba(255, 232, 196, 0.12);
+      border-radius: 12px;
+      background:
+        linear-gradient(135deg, rgba(255, 211, 122, 0.07), transparent 42%),
+        rgba(0, 0, 0, 0.18);
+      box-shadow:
+        inset 0 0 18px rgba(0, 0, 0, 0.24),
+        inset 0 1px 0 rgba(255, 248, 239, 0.06);
+      scrollbar-gutter: stable;
+    }
+
+    .signal {
+      width: fit-content;
+      max-width: 100%;
+      min-height: 32px;
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid rgba(255, 211, 122, 0.3);
+      border-radius: 999px;
+      padding: 0 10px;
+      color: var(--gold);
+      background: rgba(255, 211, 122, 0.08);
+      font-size: clamp(0.64rem, 1vw, 0.72rem);
+      font-weight: 950;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      overflow-wrap: anywhere;
+    }
+
+    .destination {
+      position: relative;
+      margin: 0;
+      max-width: 9ch;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(3rem, 7.5vw, 7.8rem);
+      line-height: 0.9;
+      letter-spacing: 0;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      text-wrap: balance;
+      text-shadow: 0 0 30px rgba(255, 211, 122, 0.2);
+    }
+
+    .destination::before,
+    .destination::after {
+      content: attr(data-text);
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .destination::before {
+      color: var(--red);
+      transform: translateX(-3px);
+    }
+
+    .destination::after {
+      color: var(--cyan);
+      transform: translateX(3px);
+    }
+
+    .description {
+      margin: 0;
+      color: var(--soft);
+      font-size: clamp(0.96rem, 1.35vw, 1.12rem);
+      line-height: 1.62;
+      max-width: 64ch;
+      overflow-wrap: anywhere;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chips span {
+      min-height: 34px;
+      max-width: 100%;
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 999px;
+      padding: 0 11px;
+      color: rgba(255, 248, 239, 0.72);
+      background: rgba(255, 255, 255, 0.045);
+      font-size: 0.78rem;
+      font-weight: 800;
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+
+    .burst,
+    .flash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .burst {
+      z-index: 3;
+      background:
+        radial-gradient(circle at var(--focus-x) var(--focus-y), transparent 0 9%, rgba(255, 211, 122, 0.22) 10% 18%, transparent 19% 28%),
+        repeating-conic-gradient(from 0deg, rgba(255, 73, 109, 0.14) 0 7deg, rgba(142, 238, 255, 0.11) 7deg 13deg, transparent 13deg 21deg);
+      mix-blend-mode: screen;
+      transform: scale(0.32) rotate(0deg);
+    }
+
+    .flash {
+      z-index: 9;
+      background: white;
+    }
+
+    body.warping .stage {
+      animation: warpUi var(--warp-duration) cubic-bezier(.2, .8, .2, 1);
+    }
+
+    body.warping .destination::before,
+    body.warping .destination::after {
+      animation: glitchText 580ms steps(2, jump-none) infinite;
+      opacity: 0.52;
+    }
+
+    body.warping .ring.outer {
+      animation-duration: 2.4s;
+    }
+
+    body.warping .ring.middle {
+      animation-duration: 2s;
+    }
+
+    body.warping .clock-face {
+      animation: clockSurge 720ms ease-in-out infinite;
+    }
+
+    body.warping .film-vortex {
+      animation-duration: 3.4s;
+      filter: saturate(1.35) brightness(1.08);
+    }
+
+    body.warping .film-vortex::after {
+      animation-duration: 1.7s;
+    }
+
+    body.warping .gear.a {
+      animation-duration: 2.6s;
+    }
+
+    body.warping .gear.b {
+      animation-duration: 1.9s;
+    }
+
+    body.warping .gear.c {
+      animation-duration: 1.35s;
+    }
+
+    body.warping .coil {
+      animation: coilPulse 420ms ease-in-out infinite alternate;
+    }
+
+    body.warping .burst {
+      animation: burst var(--warp-duration) ease-in-out;
+    }
+
+    body.warping .flash {
+      animation: flash var(--warp-duration) ease-in-out;
+    }
+
+    body.direction-past {
+      --direction-tone: var(--red);
+    }
+
+    body.direction-future {
+      --direction-tone: var(--cyan);
+    }
+
+    body.direction-present {
+      --direction-tone: var(--gold);
+    }
+
+    body.direction-past .thread {
+      transform: rotate(-14deg);
+      background: linear-gradient(90deg, transparent, rgba(255, 73, 109, 0.98), rgba(255, 211, 122, 0.9), transparent);
+    }
+
+    body.direction-future .thread {
+      transform: rotate(14deg);
+      background: linear-gradient(90deg, transparent, rgba(142, 238, 255, 0.98), rgba(255, 211, 122, 0.9), transparent);
+    }
+
+    body.direction-past .film-vortex,
+    body.direction-past .film-vortex::after {
+      animation-direction: reverse;
+    }
+
+    body.direction-future .film-vortex,
+    body.direction-future .film-vortex::after {
+      animation-direction: normal;
+    }
+
+    body.locked .clock-face {
+      animation: lockPulse 820ms cubic-bezier(.12, .82, .18, 1);
+    }
+
+    body.locked .pin {
+      box-shadow:
+        0 0 24px rgba(255, 211, 122, 0.8),
+        0 0 52px rgba(255, 211, 122, 0.34),
+        0 0 52px color-mix(in srgb, var(--direction-tone), transparent 35%);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes filmSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes clockOrbit {
+      to { rotate: 360deg; }
+    }
+
+    @keyframes clockSurge {
+      0%, 100% { transform: scale(1); filter: saturate(1); }
+      50% { transform: scale(1.035); filter: saturate(1.5) brightness(1.08); }
+    }
+
+    @keyframes floatShard {
+      0%, 100% { translate: 0 0; opacity: 0.58; }
+      50% { translate: 0 -12px; opacity: 0.9; }
+    }
+
+    @keyframes blink {
+      50% { opacity: 0.32; }
+    }
+
+    @keyframes dustDrift {
+      to { background-position: 90px 160px, -120px 180px, 160px -140px; }
+    }
+
+    @keyframes warpUi {
+      0%, 100% { transform: perspective(1200px) translateZ(0); filter: saturate(1); }
+      25% { transform: perspective(1200px) translateZ(24px) rotateX(2deg); filter: saturate(1.55) contrast(1.1); }
+      55% { transform: perspective(1200px) translateZ(-70px) rotateX(-7deg); filter: saturate(2.3) contrast(1.25) hue-rotate(36deg); }
+      72% { transform: perspective(1200px) translateZ(42px) rotateX(5deg); }
+    }
+
+    @keyframes glitchText {
+      0% { clip-path: inset(0 0 72% 0); }
+      35% { clip-path: inset(42% 0 22% 0); }
+      70% { clip-path: inset(14% 0 58% 0); }
+      100% { clip-path: inset(76% 0 0 0); }
+    }
+
+    @keyframes burst {
+      0% { opacity: 0; transform: scale(0.24) rotate(0deg); }
+      18% { opacity: 0.9; }
+      58% { opacity: 1; transform: scale(1.22) rotate(240deg); }
+      100% { opacity: 0; transform: scale(2.5) rotate(620deg); }
+    }
+
+    @keyframes flash {
+      0%, 42%, 100% { opacity: 0; }
+      54% { opacity: 0.86; }
+      66% { opacity: 0.12; }
+    }
+
+    @keyframes coilPulse {
+      from { opacity: 0.62; filter: saturate(1) brightness(1); }
+      to { opacity: 0.96; filter: saturate(1.6) brightness(1.18); }
+    }
+
+    @keyframes lockPulse {
+      0% { transform: scale(1.05); filter: brightness(1.4) saturate(1.8); }
+      42% { transform: scale(0.985); filter: brightness(0.92) saturate(1.25); }
+      100% { transform: scale(1); filter: brightness(1) saturate(1); }
+    }
+
+    @media (min-width: 1500px) {
+      .stage {
+        grid-template-columns: 440px minmax(0, 1fr);
+        padding-left: 64px;
+        padding-right: 64px;
+      }
+
+      .gate {
+        width: min(100%, 980px);
+      }
+    }
+
+    @media (max-width: 1180px) {
+      :root {
+        --panel-width: clamp(286px, 31vw, 370px);
+        --machine-width: min(100%, 760px, 92svw);
+        --clock-size: min(clamp(180px, 32vw, 350px), 48svh);
+      }
+
+      .stage {
+        grid-template-columns: minmax(286px, 370px) minmax(0, 1fr);
+        gap: clamp(16px, 3vw, 36px);
+      }
+
+      .gate {
+        aspect-ratio: 1.24;
+      }
+
+      .destination {
+        font-size: clamp(2.8rem, 7.2vw, 6.4rem);
+      }
+    }
+
+    @media (max-width: 1024px) and (orientation: portrait) {
+      :root {
+        --page-pad: 14px;
+        --machine-width: min(100%, 760px, 94svw);
+        --clock-size: min(clamp(180px, 48vw, 340px), 32svh);
+      }
+
+      body::before {
+        background:
+          radial-gradient(circle at 50% 25%, transparent 0 18%, rgba(0, 0, 0, 0.28) 52%, rgba(0, 0, 0, 0.88) 100%),
+          linear-gradient(90deg, rgba(255, 73, 109, 0.04), transparent 24% 76%, rgba(142, 238, 255, 0.04));
+      }
+
+      .stage {
+        grid-template-columns: 1fr;
+        align-items: start;
+        gap: 14px;
+        padding:
+          max(14px, env(safe-area-inset-top))
+          max(14px, env(safe-area-inset-right))
+          max(14px, env(safe-area-inset-bottom))
+          max(14px, env(safe-area-inset-left));
+      }
+
+      .vision {
+        order: 1;
+        padding: 13px;
+      }
+
+      .panel {
+        order: 2;
+        align-self: stretch;
+        padding: 14px;
+      }
+
+      .gate {
+        width: min(100%, 760px);
+        width: var(--machine-width);
+        aspect-ratio: 1.36;
+        max-height: 48vh;
+        max-height: 48svh;
+        margin-bottom: 14px;
+      }
+    }
+
+    @media (max-width: 880px) {
+      :root {
+        --page-pad: 14px;
+        --machine-width: min(100%, 700px, 94svw);
+        --clock-size: min(clamp(170px, 58vw, 320px), 34svh);
+      }
+
+      body::before {
+        background:
+          radial-gradient(circle at 50% 25%, transparent 0 18%, rgba(0, 0, 0, 0.28) 52%, rgba(0, 0, 0, 0.88) 100%),
+          linear-gradient(90deg, rgba(255, 73, 109, 0.04), transparent 24% 76%, rgba(142, 238, 255, 0.04));
+      }
+
+      .stage {
+        min-height: 100dvh;
+        grid-template-columns: 1fr;
+        width: 100%;
+        align-items: start;
+        gap: 14px;
+        padding:
+          max(14px, env(safe-area-inset-top))
+          max(14px, env(safe-area-inset-right))
+          max(14px, env(safe-area-inset-bottom))
+          max(14px, env(safe-area-inset-left));
+      }
+
+      .vision {
+        order: 1;
+        padding: 14px;
+      }
+
+      .panel {
+        order: 2;
+        align-self: stretch;
+      }
+
+      .gate {
+        width: min(100%, 700px);
+        width: var(--machine-width);
+        aspect-ratio: 1.36;
+        max-height: 48vh;
+        max-height: 48svh;
+        margin-bottom: 14px;
+      }
+
+      .result {
+        gap: 10px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      :root {
+        --page-pad: 10px;
+        --machine-width: min(100%, 96svw);
+        --clock-size: min(clamp(156px, 68vw, 280px), 35svh);
+      }
+
+      .stage {
+        padding:
+          max(10px, env(safe-area-inset-top))
+          max(10px, env(safe-area-inset-right))
+          max(10px, env(safe-area-inset-bottom))
+          max(10px, env(safe-area-inset-left));
+        gap: 10px;
+      }
+
+      .panel,
+      .vision {
+        border-radius: 12px;
+      }
+
+      .panel {
+        padding: 12px;
+      }
+
+      .panel::before {
+        inset: 7px;
+      }
+
+      .topbar {
+        margin-bottom: 12px;
+      }
+
+      .brand {
+        max-width: 17ch;
+        letter-spacing: 0.1em;
+      }
+
+      .language {
+        width: 76px;
+      }
+
+      .title {
+        font-size: clamp(2.35rem, 14vw, 3.7rem);
+      }
+
+      .subtitle {
+        font-size: 0.9rem;
+        line-height: 1.46;
+      }
+
+      .form {
+        gap: 9px;
+      }
+
+      .split {
+        grid-template-columns: 1fr;
+      }
+
+      select,
+      input,
+      button {
+        min-height: 44px;
+        font-size: 1rem;
+      }
+
+      .launch {
+        letter-spacing: 0.05em;
+      }
+
+      .gate {
+        aspect-ratio: 1.03;
+        max-height: 46vh;
+        max-height: 46svh;
+      }
+
+      .shard.c,
+      .lanterns,
+      .coil,
+      .gear.c,
+      .screw.bl,
+      .screw.br {
+        display: none;
+      }
+
+      .clock-face {
+        width: clamp(180px, 70vw, 280px);
+        width: var(--clock-size);
+      }
+
+      .film-vortex {
+        box-shadow:
+          inset 0 0 30px rgba(0, 0, 0, 0.7),
+          0 0 calc(22px + var(--energy) * 0.32px) rgba(255, 211, 122, 0.18);
+      }
+
+      .film-vortex::before {
+        border-width: 8px;
+      }
+
+      .gear {
+        width: clamp(42px, 16vw, 70px);
+      }
+
+      .destination {
+        max-width: 100%;
+        font-size: clamp(2.25rem, 15vw, 4.1rem);
+      }
+
+      .description {
+        font-size: 0.95rem;
+        line-height: 1.56;
+      }
+
+      .chips span {
+        width: 100%;
+      }
+    }
+
+    @media (max-height: 700px) and (min-width: 881px) {
+      :root {
+        --clock-size: min(clamp(140px, 20vw, 230px), 42svh);
+      }
+
+      .stage {
+        align-items: center;
+        padding-top: 14px;
+        padding-bottom: 14px;
+      }
+
+      .panel {
+        align-self: center;
+      }
+
+      .title {
+        font-size: clamp(2.25rem, 5vw, 4.2rem);
+      }
+
+      .subtitle {
+        margin-bottom: 12px;
+      }
+
+      .gate {
+        width: min(100%, 620px);
+        width: min(100%, 620px, 88svw);
+        aspect-ratio: 1.62;
+        max-height: 52vh;
+        max-height: 52svh;
+        margin-bottom: 12px;
+      }
+
+      .clock-face {
+        width: clamp(140px, 20vw, 230px);
+        width: var(--clock-size);
+      }
+
+      .form {
+        gap: 9px;
+      }
+
+      .launch {
+        min-height: 46px;
+      }
+    }
+
+    @media (max-height: 760px) {
+      :root {
+        --page-pad: clamp(8px, 2.2vw, 18px);
+        --panel-width: clamp(270px, 30vw, 390px);
+        --clock-size: min(clamp(138px, 25vw, 280px), 40svh);
+      }
+
+      .stage {
+        gap: clamp(10px, 2vw, 24px);
+        align-items: center;
+      }
+
+      .panel,
+      .vision {
+        border-radius: 12px;
+      }
+
+      .panel {
+        padding: clamp(10px, 1.6vw, 16px);
+      }
+
+      .topbar {
+        margin-bottom: 10px;
+      }
+
+      .title {
+        font-size: clamp(2rem, 4.8vw, 3.8rem);
+      }
+
+      .subtitle {
+        margin-bottom: 10px;
+        font-size: 0.86rem;
+        line-height: 1.4;
+      }
+
+      .form {
+        gap: 8px;
+      }
+
+      select,
+      input,
+      button {
+        min-height: 40px;
+      }
+
+      .history-panel,
+      .ai-panel {
+        max-height: 104px;
+        margin-top: 8px;
+      }
+
+      .gate {
+        max-height: min(56vh, 420px);
+        max-height: min(56svh, 420px);
+        margin-bottom: 8px;
+      }
+
+      .result {
+        gap: 7px;
+      }
+
+      .destination {
+        font-size: clamp(2.3rem, 6vw, 5.2rem);
+      }
+
+      .description {
+        font-size: 0.9rem;
+        line-height: 1.42;
+      }
+    }
+
+    @media (max-height: 520px) {
+      :root {
+        --page-pad: 8px;
+        --panel-width: clamp(240px, 34vw, 330px);
+        --machine-width: min(100%, 58vw);
+        --clock-size: min(clamp(118px, 22vw, 210px), 50svh);
+      }
+
+      .stage {
+        grid-template-columns: minmax(230px, var(--panel-width)) minmax(0, 1fr);
+        gap: 8px;
+      }
+
+      .brand {
+        font-size: 0.6rem;
+        letter-spacing: 0.08em;
+      }
+
+      .language {
+        width: 66px;
+        min-height: 30px;
+      }
+
+      .title {
+        font-size: clamp(1.55rem, 4.4vw, 2.6rem);
+        line-height: 0.95;
+      }
+
+      .subtitle {
+        display: none;
+      }
+
+      label,
+      .meter-text,
+      .ai-head,
+      .history-title {
+        font-size: 0.62rem;
+      }
+
+      select,
+      input,
+      button {
+        min-height: 34px;
+        font-size: 0.86rem;
+      }
+
+      .smart-suggestions,
+      .history-panel {
+        display: none;
+      }
+
+      .ai-panel {
+        max-height: 78px;
+        padding: 7px;
+      }
+
+      .ai-trace {
+        display: none;
+      }
+
+      .gate {
+        width: var(--machine-width);
+        aspect-ratio: 1.62;
+        max-height: 78svh;
+      }
+
+      .coil,
+      .shard,
+      .lanterns,
+      .screw,
+      .gear.c {
+        display: none;
+      }
+
+      .time-direction {
+        bottom: 5%;
+        min-height: 22px;
+        font-size: 0.62rem;
+      }
+
+      .signal,
+      .chips span {
+        min-height: 26px;
+        font-size: 0.66rem;
+      }
+
+      .destination {
+        font-size: clamp(1.75rem, 5vw, 3rem);
+      }
+
+      .description {
+        font-size: 0.78rem;
+        line-height: 1.28;
+      }
+    }
+
+    @media (max-width: 720px) and (max-height: 720px) {
+      :root {
+        --clock-size: min(62vw, 32svh, 240px);
+      }
+
+      .stage {
+        grid-template-columns: 1fr;
+      }
+
+      .vision {
+        order: 1;
+      }
+
+      .panel {
+        order: 2;
+        max-height: none;
+      }
+
+      .history-panel {
+        max-height: 88px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      :root {
+        --machine-width: min(100%, 96svw);
+        --clock-size: min(72vw, 230px, 34svh);
+      }
+
+      .brand {
+        max-width: 14ch;
+        font-size: 0.62rem;
+      }
+
+      .language {
+        width: 70px;
+      }
+
+      .title {
+        font-size: clamp(2.05rem, 13vw, 3rem);
+      }
+
+      .subtitle {
+        font-size: 0.86rem;
+      }
+
+      .signal {
+        width: 100%;
+      }
+
+      .shard,
+      .gear,
+      .time-direction,
+      .screw {
+        display: none;
+      }
+    }
+
+    @media (max-height: 560px) and (orientation: landscape) {
+      :root {
+        --page-pad: 10px;
+        --panel-width: clamp(250px, 34vw, 330px);
+        --machine-width: min(100%, 62vw);
+        --clock-size: min(clamp(132px, 24vw, 230px), 54svh);
+      }
+
+      .stage {
+        grid-template-columns: minmax(250px, var(--panel-width)) minmax(0, 1fr);
+        align-items: center;
+        gap: 10px;
+      }
+
+      .panel {
+        order: 1;
+        align-self: center;
+        padding: 10px;
+      }
+
+      .vision {
+        order: 2;
+        padding: 10px;
+      }
+
+      .topbar {
+        margin-bottom: 8px;
+      }
+
+      .title {
+        font-size: clamp(1.75rem, 5vw, 2.7rem);
+        line-height: 0.94;
+      }
+
+      .subtitle {
+        margin-bottom: 8px;
+        font-size: 0.82rem;
+        line-height: 1.35;
+      }
+
+      .form {
+        gap: 7px;
+      }
+
+      select,
+      input,
+      button {
+        min-height: 38px;
+      }
+
+      .meter {
+        margin-top: 8px;
+        gap: 5px;
+      }
+
+      .ai-panel,
+      .history-panel {
+        max-height: 96px;
+        margin-top: 8px;
+        padding: 8px;
+      }
+
+      .ai-thought,
+      .ai-advice,
+      .ai-trace,
+      .history-item {
+        font-size: 0.7rem;
+        line-height: 1.28;
+      }
+
+      .gate {
+        width: min(100%, 62vw);
+        width: var(--machine-width);
+        aspect-ratio: 1.42;
+        max-height: 78vh;
+        max-height: 78svh;
+        margin-bottom: 8px;
+      }
+
+      .clock-face {
+        width: clamp(132px, 24vw, 230px);
+        width: var(--clock-size);
+      }
+
+      .result {
+        gap: 6px;
+      }
+
+      .destination {
+        font-size: clamp(2rem, 7vw, 4rem);
+      }
+
+      .description {
+        font-size: 0.86rem;
+        line-height: 1.38;
+      }
+
+      .chips span {
+        min-height: 28px;
+        font-size: 0.7rem;
+      }
+    }
+
+    html.is-framed .stage {
+      width: 100%;
+      max-width: 100%;
+      min-height: var(--frame-h);
+      padding:
+        max(var(--page-pad), env(safe-area-inset-top))
+        max(var(--page-pad), env(safe-area-inset-right))
+        max(var(--page-pad), env(safe-area-inset-bottom))
+        max(var(--page-pad), env(safe-area-inset-left));
+    }
+
+    html.frame-compact {
+      --page-pad: clamp(8px, 2vw, 16px);
+      --panel-width: clamp(260px, 32vw, 380px);
+      --machine-width: min(100%, 760px, 92svw);
+      --clock-size: min(clamp(140px, 30vw, 300px), 38svh);
+    }
+
+    html.frame-compact .stage {
+      gap: clamp(8px, 2vw, 22px);
+    }
+
+    html.frame-compact .panel,
+    html.frame-compact .vision {
+      border-radius: 12px;
+      max-height: calc(var(--frame-h) - (var(--page-pad) * 2));
+    }
+
+    html.frame-compact .panel {
+      padding: clamp(10px, 1.8vw, 16px);
+    }
+
+    html.frame-compact .title {
+      font-size: clamp(1.8rem, 5vw, 3.6rem);
+    }
+
+    html.frame-compact .subtitle,
+    html.frame-compact .description {
+      font-size: 0.86rem;
+      line-height: 1.38;
+    }
+
+    html.frame-compact .form {
+      gap: 8px;
+    }
+
+    html.frame-compact select,
+    html.frame-compact input,
+    html.frame-compact button {
+      min-height: 38px;
+      font-size: 0.9rem;
+    }
+
+    html.frame-compact .history-panel,
+    html.frame-compact .ai-panel {
+      max-height: 96px;
+      margin-top: 8px;
+      padding: 8px;
+    }
+
+    html.frame-compact .gate {
+      max-height: min(58vh, 420px);
+      max-height: min(58svh, 420px);
+      margin-bottom: 8px;
+    }
+
+    html.frame-compact .destination {
+      font-size: clamp(2rem, 6vw, 4.8rem);
+    }
+
+    html.frame-tiny {
+      --page-pad: 7px;
+      --panel-width: clamp(220px, 36vw, 320px);
+      --machine-width: min(100%, 60vw);
+      --clock-size: min(clamp(108px, 24vw, 205px), 48svh);
+    }
+
+    html.frame-tiny body::after {
+      opacity: 0.22;
+    }
+
+    html.frame-tiny .stage {
+      grid-template-columns: minmax(220px, var(--panel-width)) minmax(0, 1fr);
+      gap: 7px;
+      align-items: center;
+    }
+
+    html.frame-tiny .panel,
+    html.frame-tiny .vision {
+      border-radius: 10px;
+      box-shadow:
+        0 14px 34px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    html.frame-tiny .panel {
+      padding: 8px;
+    }
+
+    html.frame-tiny .topbar {
+      margin-bottom: 7px;
+    }
+
+    html.frame-tiny .brand {
+      max-width: 13ch;
+      font-size: 0.58rem;
+      letter-spacing: 0.08em;
+    }
+
+    html.frame-tiny .language {
+      width: 62px;
+      min-height: 30px;
+      font-size: 0.84rem;
+    }
+
+    html.frame-tiny .title {
+      font-size: clamp(1.45rem, 4.4vw, 2.4rem);
+      line-height: 0.96;
+      margin-bottom: 6px;
+    }
+
+    html.frame-tiny .subtitle,
+    html.frame-tiny .smart-suggestions,
+    html.frame-tiny .history-panel,
+    html.frame-tiny .ai-trace,
+    html.frame-tiny .shard,
+    html.frame-tiny .lanterns,
+    html.frame-tiny .coil,
+    html.frame-tiny .gear.c,
+    html.frame-tiny .screw {
+      display: none;
+    }
+
+    html.frame-tiny label,
+    html.frame-tiny .meter-text,
+    html.frame-tiny .ai-head {
+      font-size: 0.6rem;
+    }
+
+    html.frame-tiny .form {
+      gap: 6px;
+    }
+
+    html.frame-tiny select,
+    html.frame-tiny input,
+    html.frame-tiny button {
+      min-height: 32px;
+      font-size: 0.82rem;
+    }
+
+    html.frame-tiny .meter {
+      margin-top: 7px;
+      gap: 4px;
+    }
+
+    html.frame-tiny .meter-track {
+      height: 6px;
+    }
+
+    html.frame-tiny .ai-panel {
+      max-height: 70px;
+      margin-top: 7px;
+      padding: 7px;
+      gap: 4px;
+    }
+
+    html.frame-tiny .ai-thought,
+    html.frame-tiny .ai-advice {
+      font-size: 0.66rem;
+      line-height: 1.22;
+    }
+
+    html.frame-tiny .vision {
+      padding: 8px;
+    }
+
+    html.frame-tiny .gate {
+      width: var(--machine-width);
+      aspect-ratio: 1.5;
+      max-height: calc(var(--frame-h) * 0.76);
+      margin-bottom: 6px;
+    }
+
+    html.frame-tiny .gear {
+      width: clamp(34px, 8vw, 58px);
+    }
+
+    html.frame-tiny .time-direction {
+      bottom: 5%;
+      min-height: 22px;
+      font-size: 0.6rem;
+      max-width: 90%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    html.frame-tiny .result {
+      gap: 5px;
+    }
+
+    html.frame-tiny .signal,
+    html.frame-tiny .chips span {
+      min-height: 24px;
+      font-size: 0.62rem;
+    }
+
+    html.frame-tiny .destination {
+      font-size: clamp(1.55rem, 5vw, 2.8rem);
+      line-height: 0.92;
+    }
+
+    html.frame-tiny .description {
+      font-size: 0.72rem;
+      line-height: 1.24;
+      max-height: none;
+      overflow: visible;
+    }
+
+    html.frame-tiny .result-scroll {
+      min-height: 44px;
+      max-height: min(13svh, 82px);
+      padding: 6px 7px;
+    }
+
+    html.fit-screen body {
+      height: var(--frame-h);
+      max-height: var(--frame-h);
+      overflow: hidden;
+    }
+
+    html.fit-screen .stage {
+      height: var(--frame-h);
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    html.fit-screen .panel,
+    html.fit-screen .vision {
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    html.fit-screen .panel {
+      overflow-y: auto;
+    }
+
+    html.fit-screen .history-panel {
+      display: none;
+    }
+
+    html.fit-screen.frame-compact .smart-suggestions {
+      max-height: 68px;
+      overflow: hidden;
+    }
+
+    html.fit-screen.frame-compact .ai-panel {
+      max-height: 86px;
+      overflow: hidden;
+    }
+
+    html.fit-screen.frame-compact .ai-trace {
+      display: none;
+    }
+
+    html.fit-screen.frame-compact .gate {
+      max-height: calc(var(--frame-h) * 0.62);
+    }
+
+    html.fit-screen.frame-compact .description {
+      max-height: none;
+      overflow: visible;
+    }
+
+    @media (max-width: 880px) {
+      html.fit-screen {
+        --vision-share: 0.52;
+        --panel-share: 0.48;
+        --clock-size: min(60vw, 28svh, 280px);
+      }
+
+      html.fit-screen .stage {
+        grid-template-rows: minmax(0, calc(var(--frame-h) * var(--vision-share))) minmax(0, calc(var(--frame-h) * var(--panel-share)));
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      html.fit-screen .vision {
+        order: 1;
+        max-height: none;
+        height: 100%;
+        padding: 8px;
+      }
+
+      html.fit-screen .panel {
+        order: 2;
+        max-height: none;
+        height: 100%;
+        padding: 9px;
+      }
+
+      html.fit-screen .gate {
+        height: min(100%, calc(var(--frame-h) * var(--vision-share) - 82px));
+        max-height: none;
+        aspect-ratio: 1.5;
+        margin-bottom: 6px;
+      }
+
+      html.fit-screen .result {
+        gap: 5px;
+      }
+
+      html.fit-screen .result-head {
+        gap: 5px;
+      }
+
+      html.fit-screen .result-scroll {
+        min-height: 48px;
+        max-height: min(15svh, 108px);
+        padding: 7px 8px;
+        border-radius: 9px;
+      }
+
+      html.fit-screen .destination {
+        font-size: clamp(1.7rem, 9vw, 3.5rem);
+      }
+
+      html.fit-screen .description {
+        font-size: 0.76rem;
+        line-height: 1.28;
+        max-height: none;
+        overflow: visible;
+        display: block;
+      }
+
+      html.fit-screen .chips span {
+        min-height: 24px;
+        font-size: 0.64rem;
+        padding: 2px 8px;
+      }
+
+      html.fit-screen .topbar {
+        margin-bottom: 7px;
+      }
+
+      html.fit-screen .title {
+        font-size: clamp(1.55rem, 9vw, 2.8rem);
+        margin-bottom: 6px;
+      }
+
+      html.fit-screen .subtitle {
+        display: none;
+      }
+
+      html.fit-screen .form {
+        gap: 6px;
+      }
+
+      html.fit-screen select,
+      html.fit-screen input,
+      html.fit-screen button {
+        min-height: 34px;
+        font-size: 0.86rem;
+      }
+
+      html.fit-screen .meter {
+        margin-top: 7px;
+        gap: 4px;
+      }
+
+      html.fit-screen .ai-panel {
+        max-height: 66px;
+        padding: 7px;
+        gap: 4px;
+      }
+
+      html.fit-screen .ai-thought,
+      html.fit-screen .ai-advice {
+        font-size: 0.66rem;
+        line-height: 1.2;
+      }
+    }
+
+    @media (max-width: 420px), (max-height: 620px) {
+      html.fit-screen {
+        --vision-share: 0.5;
+        --panel-share: 0.5;
+        --clock-size: min(58vw, 25svh, 230px);
+      }
+
+      html.fit-screen .smart-suggestions,
+      html.fit-screen .ai-trace,
+      html.fit-screen .history-panel,
+      html.fit-screen .coil,
+      html.fit-screen .shard,
+      html.fit-screen .lanterns,
+      html.fit-screen .gear.c,
+      html.fit-screen .screw {
+        display: none;
+      }
+
+      html.fit-screen .time-direction {
+        display: none;
+      }
+
+      html.fit-screen .ai-panel {
+        max-height: 52px;
+      }
+
+      html.fit-screen .ai-advice {
+        display: none;
+      }
+
+      html.fit-screen .description {
+        display: block;
+      }
+
+      html.fit-screen .result-scroll {
+        min-height: 42px;
+        max-height: min(12svh, 76px);
+        padding: 6px 7px;
+      }
+    }
+
+    html.fit-extreme .panel {
+      overflow: hidden;
+    }
+
+    html.fit-extreme .meter,
+    html.fit-extreme .ai-panel {
+      display: none;
+    }
+
+    html.fit-extreme .result .chips {
+      display: flex;
+      gap: 4px;
+    }
+
+    html.fit-extreme .result-scroll {
+      min-height: 36px;
+      max-height: min(10svh, 62px);
+      padding: 5px 6px;
+    }
+
+    html.fit-extreme .gate {
+      height: 100%;
+      max-height: 100%;
+    }
+
+    @media (max-width: 640px) {
+      html.frame-tiny {
+        --machine-width: min(100%, 96svw);
+        --clock-size: min(58vw, 30svh, 210px);
+      }
+
+      html.frame-tiny .stage {
+        grid-template-columns: 1fr;
+      }
+
+      html.frame-tiny .vision {
+        order: 1;
+      }
+
+      html.frame-tiny .panel {
+        order: 2;
+        max-height: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 1ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 1ms !important;
+      }
+
+      #matrix {
+        opacity: 0.1;
+      }
+
+      .film-vortex,
+      .film-vortex::after,
+      .gear {
+        animation-duration: 1ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="matrix" aria-hidden="true"></canvas>
+  <canvas id="rift" aria-hidden="true"></canvas>
+
+  <main class="stage">
+    <section class="panel" aria-label="Rebirth gate controls">
+      <div class="topbar">
+        <div class="brand" data-i18n="system">Rebirth Gate</div>
+        <select class="language" id="language" aria-label="Language">
+          <option value="vi">VI</option>
+          <option value="en">EN</option>
+          <option value="zh">中文</option>
+        </select>
+      </div>
+
+      <h1 class="title" data-i18n="hero">Tái Sinh</h1>
+      <p class="subtitle" data-i18n="subtitle">Khóa ký ức neo, chọn khoảnh khắc trở lại, rồi bước qua gương số mệnh.</p>
+
+      <div class="form">
+        <div class="field">
+          <label for="mode" data-i18n="modeLabel">Nghi thức</label>
+          <select id="mode"></select>
+        </div>
+
+        <div class="field">
+          <label for="anchor" data-i18n="anchorLabel">Ký ức neo</label>
+          <input id="anchor" type="text" autocomplete="off" data-i18n-placeholder="anchorPlaceholder" placeholder="VD: trước ngày định mệnh">
+          <div class="smart-suggestions" id="suggestions" aria-label="Memory suggestions"></div>
+        </div>
+
+        <div class="split">
+          <div class="field">
+            <label for="date" data-i18n="dateLabel">Ngày trở về</label>
+            <input id="date" type="date">
+          </div>
+          <div class="field">
+            <label for="time" data-i18n="timeLabel">Khoảnh khắc</label>
+            <input id="time" type="time" value="23:59">
+          </div>
+        </div>
+
+        <button class="launch" id="launch" type="button" data-i18n="launch">Bước qua số mệnh</button>
+        <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" data-i18n="soundOn">Âm thanh: bật</button>
+      </div>
+
+      <div class="meter" aria-hidden="true">
+        <div class="meter-track"><span class="meter-fill" id="energyBar"></span></div>
+        <div class="meter-text">
+          <span id="status" data-i18n="ready">Ready</span>
+          <span id="energy">0%</span>
+        </div>
+      </div>
+
+      <div class="history-panel" id="historyPanel">
+        <strong class="history-title" data-i18n="historyTitle">Lịch sử hành trình</strong>
+        <div class="history-list" id="historyList"></div>
+      </div>
+
+      <div class="ai-panel" id="aiPanel" aria-live="polite">
+        <div class="ai-head">
+          <span data-i18n="aiTitle">Chrono AI Core</span>
+          <span class="ai-status" id="aiStatus">0%</span>
+        </div>
+        <p class="ai-thought" id="aiThought"></p>
+        <p class="ai-advice" id="aiAdvice"></p>
+        <ul class="ai-trace" id="aiTrace"></ul>
+        <div class="ai-confidence" aria-hidden="true"><span id="aiConfidence"></span></div>
+      </div>
+    </section>
+
+    <section class="vision" aria-live="polite">
+      <div class="gate" aria-hidden="true">
+        <div class="case"></div>
+        <i class="screw tl"></i>
+        <i class="screw tr"></i>
+        <i class="screw bl"></i>
+        <i class="screw br"></i>
+        <div class="ring outer"></div>
+        <div class="ring middle"></div>
+        <div class="thread"></div>
+        <div class="coil left"></div>
+        <div class="coil right"></div>
+        <div class="gear a"></div>
+        <div class="gear b"></div>
+        <div class="gear c"></div>
+        <div class="lanterns"><i></i><i></i><i></i></div>
+        <div class="shard a"></div>
+        <div class="shard b"></div>
+        <div class="shard c"></div>
+        <div class="time-core">
+          <canvas id="clockParticles" aria-hidden="true"></canvas>
+          <div class="film-vortex"></div>
+          <div class="clock-face">
+            <span class="numeral" style="--angle: 0deg">XII</span>
+            <span class="numeral" style="--angle: 30deg">I</span>
+            <span class="numeral" style="--angle: 60deg">II</span>
+            <span class="numeral" style="--angle: 90deg">III</span>
+            <span class="numeral" style="--angle: 120deg">IV</span>
+            <span class="numeral" style="--angle: 150deg">V</span>
+            <span class="numeral" style="--angle: 180deg">VI</span>
+            <span class="numeral" style="--angle: 210deg">VII</span>
+            <span class="numeral" style="--angle: 240deg">VIII</span>
+            <span class="numeral" style="--angle: 270deg">IX</span>
+            <span class="numeral" style="--angle: 300deg">X</span>
+            <span class="numeral" style="--angle: 330deg">XI</span>
+            <i class="patina"></i>
+            <i class="hand hour" id="hourHand"></i>
+            <i class="hand minute" id="minuteHand"></i>
+            <i class="hand second" id="secondHand"></i>
+            <i class="pin"></i>
+          </div>
+        </div>
+        <div class="time-direction" id="timeDirection">Present line</div>
+      </div>
+
+      <div class="result">
+        <div class="result-head">
+          <span class="signal" id="signal">Memory anchor stable</span>
+          <h2 class="destination" id="destination" data-text="Second Life">Second Life</h2>
+        </div>
+        <div class="result-scroll" aria-label="Chronicle output">
+          <p class="description" id="description">Dòng đời đang lặng. Chọn một ký ức đủ mạnh để mở nghi thức hồi quy.</p>
+        </div>
+        <div class="chips">
+          <span id="coordinate">Dấu ấn: T-000.00</span>
+          <span id="returnPoint">Điểm trở về: ---- -- -- --:--</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="burst" aria-hidden="true"></div>
+  <div class="flash" aria-hidden="true"></div>
+
+  <script>
+    const $ = (selector) => document.querySelector(selector);
+
+    const matrixCanvas = $("#matrix");
+    const matrixCtx = matrixCanvas.getContext("2d");
+    const riftCanvas = $("#rift");
+    const riftCtx = riftCanvas.getContext("2d");
+    const clockParticlesCanvas = $("#clockParticles");
+    const clockParticlesCtx = clockParticlesCanvas.getContext("2d");
+
+    const controls = {
+      language: $("#language"),
+      mode: $("#mode"),
+      anchor: $("#anchor"),
+      suggestions: $("#suggestions"),
+      date: $("#date"),
+      time: $("#time"),
+      launch: $("#launch"),
+      soundToggle: $("#soundToggle")
+    };
+
+    const ui = {
+      status: $("#status"),
+      energy: $("#energy"),
+      energyBar: $("#energyBar"),
+      signal: $("#signal"),
+      destination: $("#destination"),
+      description: $("#description"),
+      coordinate: $("#coordinate"),
+      returnPoint: $("#returnPoint"),
+      historyList: $("#historyList"),
+      aiStatus: $("#aiStatus"),
+      aiThought: $("#aiThought"),
+      aiAdvice: $("#aiAdvice"),
+      aiTrace: $("#aiTrace"),
+      aiConfidence: $("#aiConfidence"),
+      hourHand: $("#hourHand"),
+      minuteHand: $("#minuteHand"),
+      secondHand: $("#secondHand"),
+      timeDirection: $("#timeDirection")
+    };
+
+    const translations = {
+      vi: {
+        system: "Chronicle Gate",
+        hero: "Quay Về",
+        subtitle: "Chọn ký ức của bạn, đặt lại khoảnh khắc, rồi tự tay quay đồng hồ về nơi cần trở lại.",
+        modeLabel: "Cách quay thời gian",
+        anchorLabel: "Dòng ký ức",
+        anchorPlaceholder: "VD: đêm mưa cuối hạ, lá thư chưa gửi",
+        dateLabel: "Ngày bạn muốn về",
+        timeLabel: "Dấu giờ",
+        launch: "Quay kim thời gian",
+        soundOn: "Âm thanh: bật",
+        soundOff: "Âm thanh: tắt",
+        ready: "Ready",
+        charging: "Thấm mực",
+        folding: "Sửa chương",
+        arrived: "Sang trang",
+        signalReady: "Manuscript awaiting revision",
+        signalCharge: "Ink memory binding",
+        signalFold: "The old paragraph is rewriting",
+        introTitle: "Second Draft",
+        introText: "Đồng hồ đang chờ bạn. Chọn một ký ức đủ rõ để tự tay kéo thời gian về đúng khoảnh khắc ấy.",
+        returnPoint: "Mốc trở về",
+        coordinate: "Dấu mực",
+        customTitle: "Ký ức của bạn",
+        historyTitle: "Lịch sử hành trình",
+        aiTitle: "Chrono AI Core",
+        destinationText: "Ký ức bạn chọn: {target}. Mốc bạn quay về: {returnPoint}.",
+        modes: {
+          rebirth: ["Trùng sinh", "Bạn mở mắt ở một nơi đáng lẽ đã thuộc về quá khứ. Mùi giấy cũ, tiếng mưa ngoài hiên và câu chưa kịp nói đều trở lại trước mặt bạn."],
+          transmigration: ["Xuyên không", "Bạn bước qua một khe nứt giữa hai dòng thời gian. Thế giới có thể khác, nhưng ký ức của bạn vẫn là la bàn duy nhất."],
+          regression: ["Hồi quy", "Bạn kéo thời gian ngược lại như lật một trang giấy. Những lựa chọn từng sai nằm trước mắt, chờ chính tay bạn viết lại."],
+          villainess: ["Đổi mệnh", "Không còn dòng chữ nào được quyền viết sẵn thay bạn. Bạn cầm bút, quay kim, và để đoạn kết cũ bắt đầu nhòe mực."],
+          final: ["Cơ hội cuối", "Mọi ngày tháng thu lại thành một dấu mực nhỏ. Nếu đã quay về lần này, bạn sẽ phải sống nó bằng toàn bộ tỉnh thức."]
+        }
+      },
+      en: {
+        system: "Chronicle Gate",
+        hero: "Your Return",
+        subtitle: "Choose your memory, set the exact hour, then turn the clock back with your own hand.",
+        modeLabel: "Time turn",
+        anchorLabel: "Memory line",
+        anchorPlaceholder: "E.g. the last summer rain, the unsent letter",
+        dateLabel: "Date to return",
+        timeLabel: "Hour mark",
+        launch: "Turn the clock",
+        soundOn: "Sound: on",
+        soundOff: "Sound: off",
+        ready: "Ready",
+        charging: "Inking",
+        folding: "Revising",
+        arrived: "Page turned",
+        signalReady: "Manuscript awaiting revision",
+        signalCharge: "Ink memory binding",
+        signalFold: "The old paragraph is rewriting",
+        introTitle: "Second Draft",
+        introText: "The clock is waiting for you. Choose a memory clear enough to pull time back to that moment.",
+        returnPoint: "Return mark",
+        coordinate: "Ink mark",
+        customTitle: "Your memory",
+        historyTitle: "Journey history",
+        aiTitle: "Chrono AI Core",
+        destinationText: "Your chosen memory: {target}. The moment you return to: {returnPoint}.",
+        modes: {
+          rebirth: ["Rebirth", "You open your eyes in a place that should have belonged to the past. Old rain, old paper, and the words you never said return with you."],
+          transmigration: ["Transmigration", "You step through a fracture between timelines. The world may change, but your memory remains the only compass."],
+          regression: ["Regression", "You pull time backward like turning a page. The choices you once regretted wait in front of you, ready for your hand."],
+          villainess: ["Rewrite fate", "No line is allowed to be written for you anymore. You hold the pen, turn the hands, and let the old ending blur."],
+          final: ["Final chance", "Every day collapses into one ink mark. If you return now, you must live it fully awake."]
+        }
+      },
+      zh: {
+        system: "命书记时门",
+        hero: "你的回归",
+        subtitle: "选择你的记忆，设定准确时刻，然后亲手把时钟拨回去。",
+        modeLabel: "拨回方式",
+        anchorLabel: "记忆行",
+        anchorPlaceholder: "例如：夏末的雨，未寄出的信",
+        dateLabel: "你要回去的日期",
+        timeLabel: "时刻",
+        launch: "拨动时钟",
+        soundOn: "声音：开",
+        soundOff: "声音：关",
+        ready: "就绪",
+        charging: "蘸墨",
+        folding: "修章",
+        arrived: "翻页",
+        signalReady: "手稿等待修订",
+        signalCharge: "记忆墨迹绑定中",
+        signalFold: "旧段落正在改写",
+        introTitle: "第二稿",
+        introText: "时钟正在等你。请选择一段足够清晰的记忆，亲手把时间拉回那一刻。",
+        returnPoint: "返回刻度",
+        coordinate: "墨痕",
+        customTitle: "你的记忆",
+        historyTitle: "旅程记录",
+        aiTitle: "时间智能核心",
+        destinationText: "你选择的记忆：{target}。你要回到的时刻：{returnPoint}。",
+        modes: {
+          rebirth: ["重生", "你在本该属于过去的地方睁开眼。旧雨声、旧纸气和未说出口的话，都随你一起回来。"],
+          transmigration: ["穿越", "你踏过两条时间线之间的裂缝。世界可以改变，但你的记忆仍是唯一的罗盘。"],
+          regression: ["回归", "你像翻页一样把时间拨回去。那些曾经后悔的选择重新摆在面前，等待你亲手改写。"],
+          villainess: ["改命", "再没有一句话可以替你写好命运。你握住笔，拨动指针，让旧结局开始洇开。"],
+          final: ["最后机会", "所有日子收束成一滴墨。若你此刻回去，就必须清醒地活完它。"]
+        }
+      }
+    };
+
+    const modeMeta = {
+      rebirth: { seed: "REBIRTH", progress: 84, hue: 42 },
+      transmigration: { seed: "TRANSMIGRATION", progress: 74, hue: 275 },
+      regression: { seed: "REGRESSION", progress: 68, hue: 350 },
+      villainess: { seed: "REWRITE-FATE", progress: 82, hue: 198 },
+      final: { seed: "LAST-RETURN", progress: 96, hue: 18 }
+    };
+
+    const smartSuggestions = {
+      vi: {
+        rebirth: ["Đêm trước ngày thi đại học", "Buổi tối chia tay người ấy", "Ngày mẹ mất", "Lần đầu gặp người ấy", "Khoảnh khắc bỏ cuộc"],
+        transmigration: ["Năm 2015 ở ký túc xá", "Mùa hè 2022 tại Sài Gòn", "Trước lúc tai nạn xe", "Ngày rời công ty cũ"],
+        regression: ["Trước khi nói lời chia tay", "Trước khi đầu tư sai lầm", "Trước khi bỏ học", "Trước lần cãi nhau với mẹ"],
+        villainess: ["Khi bị vu oan nặng nề", "Lúc bị phản bội", "Trước khi mất hết tất cả", "Ngày không ai tin bạn"],
+        final: ["Khoảnh khắc suýt buông xuôi", "Ngày bạn chọn im lặng", "Trước quyết định cuối cùng", "Đêm không thể ngủ"]
+      },
+      en: {
+        rebirth: ["The night before the exam", "The evening of goodbye", "The day everything changed", "The first meeting", "The moment you gave up"],
+        transmigration: ["Dormitory, 2015", "Summer 2022 in Saigon", "Before the accident", "The last day at the old job"],
+        regression: ["Before saying goodbye", "Before the wrong investment", "Before leaving school", "Before the fight at home"],
+        villainess: ["When you were blamed", "The moment of betrayal", "Before losing everything", "The day no one believed you"],
+        final: ["The edge of giving up", "The day you went silent", "Before the last decision", "The sleepless night"]
+      },
+      zh: {
+        rebirth: ["高考前夜", "分手那晚", "一切改变的那天", "第一次相遇", "放弃的瞬间"],
+        transmigration: ["2015年的宿舍", "2022年夏天的西贡", "事故发生之前", "离开旧公司的那天"],
+        regression: ["说再见之前", "错误投资之前", "退学之前", "和家人争吵之前"],
+        villainess: ["被冤枉的时候", "被背叛的瞬间", "失去一切之前", "没人相信你的那天"],
+        final: ["差点放弃的瞬间", "你沉默的那天", "最后决定之前", "无法入睡的夜晚"]
+      }
+    };
+
+    const poeticOutcomes = {
+      vi: {
+        rebirth: "Bạn mở mắt giữa dòng ký ức quen thuộc. Lần này, bạn sẽ không lặp lại sai lầm.",
+        transmigration: "Thế giới có thể đổi khác, nhưng ký ức vẫn cháy như một ngọn đèn trong tay bạn.",
+        regression: "Trang giấy cũ được lật lại. Lần này, bạn viết bằng toàn bộ tỉnh thức.",
+        villainess: "Số phận không còn được viết sẵn. Bạn đã cầm lấy ngòi bút.",
+        final: "Đây là cơ hội cuối. Vũ trụ đang lắng nghe từng nhịp tim bạn."
+      },
+      en: {
+        rebirth: "You open your eyes inside a familiar memory. This time, the old mistake does not have to repeat.",
+        transmigration: "The world may change its shape, but memory keeps burning like a lamp in your hand.",
+        regression: "The old page turns back. This time, you write it fully awake.",
+        villainess: "Fate is no longer prewritten. The pen is in your hand.",
+        final: "This is the last opening. The universe is listening to every beat of your heart."
+      },
+      zh: {
+        rebirth: "你在熟悉的记忆中睁开眼。这一次，旧错误不必重演。",
+        transmigration: "世界可以改变形状，但记忆仍像你手中的灯一样燃烧。",
+        regression: "旧页被翻回。这一次，你清醒地重新书写。",
+        villainess: "命运不再被预先写好。笔已经在你手中。",
+        final: "这是最后一次开启。宇宙正在听见你的每一次心跳。"
+      }
+    };
+
+    const historyKey = "rebirthJourney";
+    let journeyHistory = [];
+
+    function loadHistory() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(historyKey) || "[]");
+        journeyHistory = Array.isArray(stored) ? stored.slice(0, 8) : [];
+      } catch {
+        journeyHistory = [];
+      }
+    }
+
+    function escapeHtml(value) {
+      return `${value}`
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderHistory() {
+      if (!ui.historyList) {
+        return;
+      }
+
+      ui.historyList.innerHTML = journeyHistory
+        .map((item) => `
+          <div class="history-item">
+            <small>${escapeHtml(item.time)}</small>
+            <span><strong>${escapeHtml(item.mode)}</strong> -> ${escapeHtml(item.result)}</span>
+            <span>${escapeHtml(item.anchor)}</span>
+          </div>
+        `)
+        .join("");
+    }
+
+    function saveJourney(plan) {
+      const modeName = modeText(controls.mode.value)[0];
+      const timestamp = new Date().toLocaleString(state.lang === "vi" ? "vi-VN" : state.lang === "zh" ? "zh-CN" : "en-US");
+      journeyHistory.unshift({
+        time: timestamp,
+        mode: modeName,
+        anchor: plan.signal || modeMeta[controls.mode.value].seed,
+        result: plan.title
+      });
+      journeyHistory = journeyHistory.slice(0, 8);
+
+      try {
+        localStorage.setItem(historyKey, JSON.stringify(journeyHistory));
+      } catch {
+        // History is optional; private browsing can reject localStorage.
+      }
+
+      renderHistory();
+    }
+
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const state = {
+      lang: "vi",
+      width: 0,
+      height: 0,
+      ratio: 1,
+      focusX: 0,
+      focusY: 0,
+      particles: [],
+      clockParticles: [],
+      rings: [],
+      glyphs: [],
+      energy: 0,
+      targetEnergy: 0,
+      speed: 0.55,
+      targetSpeed: 0.55,
+      hue: 42,
+      targetHue: 42,
+      shake: 0,
+      timers: [],
+      lastMatrix: 0,
+      resizeQueued: false,
+      soundEnabled: true,
+      audio: null,
+      masterGain: null,
+      deviceScore: 1,
+      particleBudget: 360,
+      ringBudget: 18,
+      handAngles: {
+        hour: 0,
+        minute: 0,
+        second: 0
+      },
+      handAnimation: null,
+      aiCognition: null,
+      isWarping: false
+    };
+
+    function clamp(value, min, max) {
+      return Math.min(Math.max(value, min), max);
+    }
+
+    function hashText(value) {
+      let hash = 2166136261;
+      for (const char of `${value || ""}`) {
+        hash ^= char.codePointAt(0);
+        hash = Math.imul(hash, 16777619);
+      }
+      return hash >>> 0;
+    }
+
+    function normalize01(value, min, max) {
+      return clamp((value - min) / (max - min || 1), 0, 1);
+    }
+
+    function deviceProfile() {
+      const cores = navigator.hardwareConcurrency || 4;
+      const memory = navigator.deviceMemory || 4;
+      const area = Math.max(1, state.width * state.height);
+      const pixelCost = area * Math.max(1, state.ratio);
+      const base = normalize01(cores, 2, 10) * 0.42
+        + normalize01(memory, 2, 8) * 0.28
+        + normalize01(pixelCost, 300000, 2200000) * 0.18
+        + (prefersReducedMotion.matches ? 0 : 0.12);
+      const score = clamp(0.58 + base, 0.58, 1.18);
+
+      return {
+        score,
+        maxParticles: Math.round(clamp(160 + score * 280, 170, state.width < 560 ? 280 : 520)),
+        rings: Math.round(clamp(8 + score * 12, 8, state.width < 560 ? 14 : 22)),
+        matrixStep: state.width < 560 ? 30 : score < 0.78 ? 24 : 18
+      };
+    }
+
+    function analyzeMemory(value) {
+      const text = `${value || ""}`.trim().replace(/\s+/g, " ");
+      const chars = [...text];
+      const unique = new Set(chars.map((char) => char.toLowerCase())).size;
+      const lengthScore = normalize01(chars.length, 4, 96);
+      const uniqueness = chars.length ? unique / chars.length : 0.2;
+      const numericDensity = chars.length ? (text.match(/\d/g) || []).length / chars.length : 0;
+      const punctuation = chars.length ? (text.match(/[.,!?;:'"()[\]{}<>-]/g) || []).length / chars.length : 0;
+      const emotionalHits = (text.match(/mưa|thư|đêm|hạ|nhớ|hối|tiếc|buồn|khóc|yêu|mẹ|cha|thất bại|giấc mơ|chia tay|đau|hy vọng|gặp|chia|xa|rain|letter|night|summer|regret|again|memory|love|mother|father|cry|hope|pain|goodbye|雨|信|夜|夏|悔|记忆|再|爱|母|父|哭|痛|希望/gim) || []).length;
+      const emotional = clamp(emotionalHits / 4, 0, 1);
+      const entropy = clamp(uniqueness * 0.46 + lengthScore * 0.34 + punctuation * 0.55 + numericDensity * 0.28, 0, 1);
+      const resonance = clamp(entropy * 0.55 + emotional * 0.32 + lengthScore * 0.22, 0.12, 1);
+
+      return {
+        text,
+        hash: hashText(text || "rebirth"),
+        entropy,
+        resonance,
+        resonanceScore: Math.round(clamp(38 + emotionalHits * 14 + lengthScore * 34 + entropy * 18, 38, 96)),
+        lengthScore
+      };
+    }
+
+    function t(key) {
+      return translations[state.lang][key];
+    }
+
+    function modeText(key = controls.mode.value) {
+      return translations[state.lang].modes[key];
+    }
+
+    function modeName(key) {
+      return translations[state.lang].modes[key]?.[0] || key;
+    }
+
+    function chronoAIScores(text, clock) {
+      const value = `${text || ""}`.toLowerCase();
+      const scores = {
+        rebirth: 10,
+        transmigration: 10,
+        regression: 10,
+        villainess: 10,
+        final: 10
+      };
+
+      const rules = [
+        ["rebirth", /thi|đại học|mẹ|cha|gia đình|lần đầu|tuổi thơ|exam|mother|father|family|first|childhood|高考|母|父|家|第一次|童年/g],
+        ["transmigration", /ký túc|sài gòn|công ty|tai nạn|thành phố|năm \d{4}|dorm|city|accident|company|宿舍|城市|事故|公司|20\d{2}/g],
+        ["regression", /trước khi|sai lầm|đầu tư|bỏ học|cãi nhau|chia tay|before|mistake|investment|fight|goodbye|之前|错误|投资|争吵|分手/g],
+        ["villainess", /vu oan|phản bội|mất hết|không ai tin|bị đẩy|betray|blamed|lost everything|no one believed|冤枉|背叛|失去|没人相信/g],
+        ["final", /cuối|suýt|buông xuôi|kết thúc|im lặng|không thể ngủ|last|final|give up|silent|sleepless|最后|放弃|沉默|失眠/g]
+      ];
+
+      rules.forEach(([mode, regex]) => {
+        const hits = value.match(regex)?.length || 0;
+        scores[mode] += hits * 18;
+      });
+
+      if (clock.direction < 0) {
+        scores.regression += 14;
+        scores.rebirth += 8;
+      } else if (clock.direction > 0) {
+        scores.transmigration += 9;
+        scores.final += 7;
+      }
+
+      if (journeyHistory[0]?.mode) {
+        const lastMode = Object.keys(modeMeta).find((key) => modeName(key) === journeyHistory[0].mode);
+        if (lastMode && scores[lastMode] !== undefined) {
+          scores[lastMode] += 6;
+        }
+      }
+
+      return scores;
+    }
+
+    function vectorizeMemory(text, memory, clock) {
+      const value = `${text || ""}`;
+      const hash = hashText(value || "empty");
+      const hour = selectedDateTime()?.getHours?.() ?? new Date().getHours();
+      const directionBias = clock.direction < 0 ? 0.72 : clock.direction > 0 ? 0.38 : 0.5;
+
+      return [
+        memory.entropy,
+        memory.resonance,
+        memory.lengthScore,
+        normalize01(value.length, 0, 120),
+        normalize01((value.match(/\d/g) || []).length, 0, 10),
+        normalize01(Math.abs(clock.diffMs || 0), 0, 1000 * 60 * 60 * 24 * 365),
+        directionBias,
+        (hash % 997) / 997,
+        Math.sin((hour / 24) * Math.PI * 2) * 0.5 + 0.5
+      ];
+    }
+
+    function autonomousCognition({ anchor, clock, memory, scores }) {
+      const vector = vectorizeMemory(anchor, memory, clock);
+      const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+      const [primaryMode, primaryScore] = sorted[0];
+      const [, secondaryScore] = sorted[1] || sorted[0];
+      const uncertainty = clamp(1 - (primaryScore - secondaryScore) / 80, 0.08, 0.92);
+      const timeDepth = normalize01(Math.abs(clock.diffMs || 0), 0, 1000 * 60 * 60 * 24 * 365 * 5);
+      const complexity = clamp(vector.reduce((sum, value, index) => sum + value * (index + 1), 0) / 28, 0, 1);
+      const autonomy = clamp(memory.resonance * 0.42 + complexity * 0.32 + timeDepth * 0.2 + (1 - uncertainty) * 0.18, 0.1, 1);
+      const strategy = autonomy > 0.78
+        ? "deep-warp"
+        : uncertainty > 0.58
+          ? "observe-and-adapt"
+          : timeDepth > 0.62
+            ? "stabilize-long-jump"
+            : "precision-lock";
+      const gain = {
+        "deep-warp": 9,
+        "observe-and-adapt": 4,
+        "stabilize-long-jump": 7,
+        "precision-lock": 3
+      }[strategy];
+      const trace = [
+        `VECTOR ${vector.map((value) => value.toFixed(2)).join(" ")}`,
+        `HYPOTHESIS ${modeName(primaryMode)} / Δ${Math.round(primaryScore - secondaryScore)}`,
+        `STRATEGY ${strategy} / autonomy ${Math.round(autonomy * 100)}%`
+      ];
+
+      return {
+        vector,
+        primaryMode,
+        uncertainty,
+        complexity,
+        autonomy,
+        strategy,
+        gain,
+        trace
+      };
+    }
+
+    function chronoAIThink() {
+      const anchor = controls.anchor.value.trim().replace(/\s+/g, " ");
+      const clock = clockDirection();
+      const memory = analyzeMemory(anchor || modeMeta[controls.mode.value].seed);
+      const scores = chronoAIScores(anchor, clock);
+      const cognition = autonomousCognition({ anchor, clock, memory, scores });
+      const ranked = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+      const [recommendedMode, topScore] = ranked[0];
+      const currentScore = scores[controls.mode.value] || 0;
+      const confidence = Math.round(clamp(memory.resonanceScore * 0.38 + topScore * 0.42 + cognition.autonomy * 30 - cognition.uncertainty * 12, 24, 99));
+      const directionText = clock.direction < 0
+        ? state.lang === "en" ? "past" : state.lang === "zh" ? "过去" : "quá khứ"
+        : clock.direction > 0
+          ? state.lang === "en" ? "future" : state.lang === "zh" ? "未来" : "tương lai"
+          : state.lang === "en" ? "present" : state.lang === "zh" ? "现在" : "hiện tại";
+      const recommendation = recommendedMode !== controls.mode.value && topScore - currentScore > 12;
+
+      let thought;
+      let advice;
+      if (state.lang === "en") {
+        thought = `I read ${anchor ? "your memory" : "the empty anchor"} as ${Math.round(memory.resonance * 100)}% resonance, aimed toward the ${directionText}.`;
+        advice = recommendation
+          ? `Suggested ritual: ${modeName(recommendedMode)}. The current choice still works, but this one fits the signal better.`
+          : `Current ritual is coherent. Strategy: ${cognition.strategy}; the machine will adapt energy, sound, particles, and hand speed automatically.`;
+      } else if (state.lang === "zh") {
+        thought = `我将${anchor ? "你的记忆" : "空白锚点"}读为 ${Math.round(memory.resonance * 100)}% 共鸣，方向是${directionText}。`;
+        advice = recommendation
+          ? `建议仪式：${modeName(recommendedMode)}。当前选择仍可运行，但这个更贴合信号。`
+          : `当前仪式一致。策略：${cognition.strategy}。机器会自动调整能量、声音、粒子和指针速度。`;
+      } else {
+        thought = `AI đọc ${anchor ? "ký ức của bạn" : "neo trống"} với cộng hưởng ${Math.round(memory.resonance * 100)}%, hướng về ${directionText}.`;
+        advice = recommendation
+          ? `Đề xuất nghi thức: ${modeName(recommendedMode)}. Lựa chọn hiện tại vẫn chạy được, nhưng tín hiệu này khớp hơn.`
+          : `Nghi thức hiện tại hợp lý. Chiến lược: ${cognition.strategy}; máy tự chỉnh năng lượng, âm thanh, particle và tốc độ kim.`;
+      }
+
+      return {
+        confidence,
+        recommendedMode,
+        recommendation,
+        cognition,
+        thought,
+        advice
+      };
+    }
+
+    function updateChronoAI() {
+      const insight = chronoAIThink();
+      state.aiInsight = insight;
+      if (ui.aiStatus) {
+        ui.aiStatus.textContent = `${insight.confidence}%`;
+      }
+      if (ui.aiThought) {
+        ui.aiThought.textContent = insight.thought;
+      }
+      if (ui.aiAdvice) {
+        ui.aiAdvice.textContent = insight.advice;
+      }
+      if (ui.aiTrace) {
+        ui.aiTrace.innerHTML = insight.cognition.trace
+          .map((line) => `<li>${escapeHtml(line)}</li>`)
+          .join("");
+      }
+      if (ui.aiConfidence) {
+        ui.aiConfidence.style.width = `${insight.confidence}%`;
+      }
+    }
+
+    function coordinateFor(value) {
+      const hash = hashText(value || "rebirth");
+      return `F-${String(hash % 997).padStart(3, "0")}.${String((hash * 7) % 89).padStart(2, "0")}`;
+    }
+
+    function returnLabel() {
+      return `${controls.date.value || "---- -- --"} ${controls.time.value || "--:--"}`;
+    }
+
+    function selectedDateTime() {
+      if (!controls.date.value) {
+        return null;
+      }
+
+      return new Date(`${controls.date.value}T${controls.time.value || "00:00"}`);
+    }
+
+    function clockDirection() {
+      const selected = selectedDateTime();
+      if (!selected || Number.isNaN(selected.getTime())) {
+        return {
+          direction: 0,
+          label: "Present line",
+          days: 0,
+          diffMs: 0
+        };
+      }
+
+      const diff = selected.getTime() - Date.now();
+      const days = Math.max(1, Math.round(Math.abs(diff) / 86400000));
+      return {
+        direction: diff < 0 ? -1 : diff > 0 ? 1 : 0,
+        label: diff < 0 ? "Rewinding" : diff > 0 ? "Advancing" : "Present line",
+        days,
+        diffMs: diff
+      };
+    }
+
+    function setDirectionClass(direction) {
+      document.body.classList.toggle("direction-past", direction < 0);
+      document.body.classList.toggle("direction-future", direction > 0);
+      document.body.classList.toggle("direction-present", direction === 0);
+    }
+
+    function chronoProfile({ target, clock, meta, hasAnchor }) {
+      const memory = analyzeMemory(target);
+      const selected = selectedDateTime();
+      const temporalDepth = clock.direction === 0 ? 0.08 : clamp(Math.log10(clock.days + 1) / 4.8, 0.08, 1);
+      const hourPhase = selected && !Number.isNaN(selected.getTime())
+        ? ((selected.getHours() * 60 + selected.getMinutes()) / 1440)
+        : 0.5;
+      const phaseBend = Math.sin((hourPhase + memory.entropy) * Math.PI * 2) * 18;
+      const directionHue = clock.direction < 0 ? 350 : clock.direction > 0 ? 198 : meta.hue;
+      const seedHue = hasAnchor ? (memory.hash % 360) : meta.hue;
+      const device = deviceProfile();
+
+      const resonance = clamp(memory.resonance * 0.68 + temporalDepth * 0.32, 0.12, 1);
+      const hue = Math.round((seedHue * 0.55 + directionHue * 0.35 + phaseBend + 360) % 360);
+      const progress = hasAnchor
+        ? Math.round(clamp(34 + resonance * 48 + memory.lengthScore * 14, 24, 99))
+        : meta.progress;
+      const energy = prefersReducedMotion.matches
+        ? 45
+        : Math.round(clamp(Math.max(72 + resonance * 32 + temporalDepth * 10, memory.resonanceScore) * clamp(device.score, 0.72, 1.05), 64, 100));
+      const speed = prefersReducedMotion.matches
+        ? 2.2
+        : clamp((5.8 + temporalDepth * 4.2 + resonance * 3.6) * clamp(device.score, 0.78, 1.08), 5.5, 12.5);
+      const shake = prefersReducedMotion.matches ? 0 : Math.round(clamp(8 + temporalDepth * 18 + resonance * 16, 8, 38) * clamp(device.score, 0.8, 1.05));
+      const spinTurns = handTurnPlan(clock, resonance);
+
+      return {
+        memory,
+        temporalDepth,
+        resonance,
+        hue,
+        progress,
+        energy,
+        speed,
+        shake,
+        spinTurns,
+        spinIntensity: spinTurns.second,
+        deviceScore: device.score
+      };
+    }
+
+    function travelTiming(clock, profile = { temporalDepth: 0.2, resonance: 0.4, deviceScore: 1 }) {
+      if (prefersReducedMotion.matches) {
+        return {
+          duration: 720,
+          chargeAt: 180,
+          revealAt: 380,
+          settleAt: 640,
+          releaseAt: 900
+        };
+      }
+
+      const distance = clock.direction === 0 ? 0.35 : profile.temporalDepth;
+      const intelligence = profile.resonance * 0.38 + distance * 0.62;
+      const duration = Math.round(clamp(2400 + intelligence * 2100, 2400, 5200) / clamp(profile.deviceScore, 0.85, 1.08));
+      return {
+        duration,
+        chargeAt: Math.round(duration * 0.25),
+        revealAt: Math.round(duration * 0.58),
+        settleAt: Math.round(duration * 0.86),
+        releaseAt: duration + 620
+      };
+    }
+
+    function handTurnPlan(clock, resonance = 0.5) {
+      if (!clock || clock.direction === 0) {
+        return {
+          hour: 0,
+          minute: 0,
+          second: 0,
+          rawHour: 0,
+          rawMinute: 0,
+          rawSecond: 0
+        };
+      }
+
+      const totalMs = Math.abs(clock.diffMs || 0);
+      const rawSecond = Math.floor(totalMs / 60000);
+      const rawMinute = Math.floor(totalMs / 3600000);
+      const rawHour = Math.floor(totalMs / 43200000);
+
+      return {
+        hour: rawHour,
+        minute: rawMinute,
+        second: rawSecond,
+        rawHour,
+        rawMinute,
+        rawSecond
+      };
+    }
+
+    function estimateVisualTurns(clock, resonance = 0.5) {
+      return handTurnPlan(clock, resonance).second;
+    }
+
+    function clockDirectionLabel(clock, turns = handTurnPlan(clock)) {
+      if (clock.direction < 0) {
+        return `${clock.label} - ${clock.days}d ↺ H${turns.hour} M${turns.minute} S${turns.second}`;
+      }
+      if (clock.direction > 0) {
+        return `${clock.label} + ${clock.days}d ↻ H${turns.hour} M${turns.minute} S${turns.second}`;
+      }
+      return clock.label;
+    }
+
+    function setHandMotion(duration) {
+      ui.hourHand.style.setProperty("--hand-duration", `${Math.round(duration * 1.08)}ms`);
+      ui.minuteHand.style.setProperty("--hand-duration", `${Math.round(duration * 1.02)}ms`);
+      ui.secondHand.style.setProperty("--hand-duration", `${Math.round(duration)}ms`);
+    }
+
+    function clockAngles(date) {
+      const milliseconds = date.getMilliseconds();
+      const seconds = date.getSeconds() + milliseconds / 1000;
+      const minutes = date.getMinutes() + seconds / 60;
+      const hours = (date.getHours() % 12) + minutes / 60;
+
+      return {
+        hour: hours * 30,
+        minute: minutes * 6,
+        second: seconds * 6
+      };
+    }
+
+    function normalizeAngle(angle) {
+      return ((angle % 360) + 360) % 360;
+    }
+
+    function signedArc(from, to, direction) {
+      const start = normalizeAngle(from);
+      const end = normalizeAngle(to);
+      if (direction > 0) {
+        return (end - start + 360) % 360;
+      }
+      if (direction < 0) {
+        return -((start - end + 360) % 360);
+      }
+      return end - start;
+    }
+
+    function easeOutQuint(value) {
+      return 1 - Math.pow(1 - value, 5);
+    }
+
+    function setHandTransition(enabled, duration = 0) {
+      const value = enabled
+        ? `transform ${Math.round(duration)}ms cubic-bezier(.12, .82, .18, 1)`
+        : "none";
+      ui.hourHand.style.transition = value;
+      ui.minuteHand.style.transition = value;
+      ui.secondHand.style.transition = value;
+    }
+
+    function paintClockAngles(angles) {
+      const normalized = {
+        hour: normalizeAngle(angles.hour),
+        minute: normalizeAngle(angles.minute),
+        second: normalizeAngle(angles.second)
+      };
+      state.handAngles = normalized;
+      ui.hourHand.style.setProperty("--angle", `${normalized.hour}deg`);
+      ui.minuteHand.style.setProperty("--angle", `${normalized.minute}deg`);
+      ui.secondHand.style.setProperty("--angle", `${normalized.second}deg`);
+    }
+
+    function cancelHandAnimation() {
+      if (state.handAnimation) {
+        cancelAnimationFrame(state.handAnimation);
+        state.handAnimation = null;
+      }
+    }
+
+    function applyClockAngles(angles, duration) {
+      cancelHandAnimation();
+      setHandMotion(duration);
+      setHandTransition(duration > 0, duration);
+      paintClockAngles(angles);
+    }
+
+    function animateClockHands({ direction, duration, targetDate, turns }) {
+      cancelHandAnimation();
+      const target = clockAngles(targetDate);
+      const start = { ...state.handAngles };
+      const totals = {
+        hour: signedArc(start.hour, target.hour, direction) + direction * turns.hour * 360,
+        minute: signedArc(start.minute, target.minute, direction) + direction * turns.minute * 360,
+        second: signedArc(start.second, target.second, direction) + direction * turns.second * 360
+      };
+      const startedAt = performance.now();
+
+      setHandMotion(duration);
+      setHandTransition(false);
+
+      const tick = (now) => {
+        const progress = clamp((now - startedAt) / Math.max(1, duration), 0, 1);
+        const eased = easeOutQuint(progress);
+        if (progress >= 1) {
+          paintClockAngles(target);
+          state.handAnimation = null;
+          return;
+        }
+
+        paintClockAngles({
+          hour: start.hour + totals.hour * eased,
+          minute: start.minute + totals.minute * eased,
+          second: start.second + totals.second * eased
+        });
+        state.handAnimation = requestAnimationFrame(tick);
+      };
+
+      state.handAnimation = requestAnimationFrame(tick);
+    }
+
+    function setClockHands(spin = { direction: 0, intensity: 0, duration: 900, targetDate: null, turns: null }) {
+      const targetDate = spin.targetDate || selectedDateTime() || new Date();
+      const target = clockAngles(targetDate);
+      const direction = spin.direction || 0;
+      const intensity = Math.max(0, spin.intensity || 0);
+      const duration = Number.isFinite(spin.duration) ? spin.duration : 900;
+      const spinTurns = spin.turns || {
+        hour: Math.max(0, Math.floor(intensity / 24)),
+        minute: Math.max(1, Math.floor(intensity / 10)),
+        second: Math.max(2, intensity)
+      };
+
+      if (direction === 0) {
+        applyClockAngles({
+          hour: normalizeAngle(target.hour),
+          minute: normalizeAngle(target.minute),
+          second: normalizeAngle(target.second)
+        }, duration);
+        return;
+      }
+
+      animateClockHands({
+        direction,
+        duration,
+        targetDate,
+        turns: spinTurns
+      });
+    }
+
+    function setDestination(value) {
+      ui.destination.textContent = value;
+      ui.destination.dataset.text = value;
+    }
+
+    function setFocus() {
+      const x = state.width > 880 ? state.width * 0.63 : state.width * 0.5;
+      const y = state.width > 880 ? state.height * 0.42 : state.height * 0.27;
+      state.focusX = x;
+      state.focusY = y;
+      document.documentElement.style.setProperty("--focus-x", `${(x / state.width) * 100}%`);
+      document.documentElement.style.setProperty("--focus-y", `${(y / state.height) * 100}%`);
+      return { x, y };
+    }
+
+    function renderText(resetReadout = false) {
+      document.documentElement.lang = state.lang === "zh" ? "zh" : state.lang;
+      document.querySelectorAll("[data-i18n]").forEach((node) => {
+        node.textContent = t(node.dataset.i18n);
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((node) => {
+        node.placeholder = t(node.dataset.i18nPlaceholder);
+      });
+
+      const currentMode = controls.mode.value || "rebirth";
+      controls.mode.innerHTML = Object.entries(translations[state.lang].modes)
+        .map(([key, value]) => `<option value="${key}">${value[0]}</option>`)
+        .join("");
+      controls.mode.value = modeMeta[currentMode] ? currentMode : "rebirth";
+
+      if (resetReadout) {
+        ui.signal.textContent = t("signalReady");
+        setDestination(t("introTitle"));
+        ui.description.textContent = t("introText");
+      }
+      updateSoundToggle();
+      updatePassiveReadout();
+      showSmartSuggestions();
+      updateChronoAI();
+    }
+
+    function updatePassiveReadout() {
+      const anchor = controls.anchor.value.trim().replace(/\s+/g, " ");
+      const target = anchor || modeMeta[controls.mode.value].seed;
+      ui.coordinate.textContent = `${t("coordinate")}: ${coordinateFor(target)}`;
+      ui.returnPoint.textContent = `${t("returnPoint")}: ${returnLabel()}`;
+      const clock = clockDirection();
+      ui.timeDirection.textContent = clockDirectionLabel(clock);
+      setDirectionClass(clock.direction);
+      if (!state.isWarping) {
+        setClockHands({
+          direction: 0,
+          intensity: 0,
+          duration: 360,
+          targetDate: new Date()
+        });
+      }
+      updateChronoAI();
+    }
+
+    function showSmartSuggestions() {
+      if (!controls.suggestions) {
+        return;
+      }
+
+      const mode = controls.mode.value || "rebirth";
+      const languageSuggestions = smartSuggestions[state.lang] || smartSuggestions.vi;
+      const suggestions = languageSuggestions[mode] || [];
+      controls.suggestions.innerHTML = "";
+
+      suggestions.forEach((suggestion) => {
+        const chip = document.createElement("button");
+        chip.className = "suggestion-chip";
+        chip.type = "button";
+        chip.textContent = suggestion;
+        chip.addEventListener("click", () => {
+          controls.anchor.value = suggestion;
+          updatePassiveReadout();
+          updateChronoAI();
+        });
+        controls.suggestions.appendChild(chip);
+      });
+    }
+
+    function clearTimers() {
+      state.timers.forEach(clearTimeout);
+      state.timers = [];
+      cancelHandAnimation();
+    }
+
+    function schedule(callback, delay) {
+      const timer = setTimeout(callback, delay);
+      state.timers.push(timer);
+    }
+
+    function ensureAudio() {
+      if (!state.soundEnabled) {
+        return null;
+      }
+
+      if (!state.audio) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContext) {
+          return null;
+        }
+
+        state.audio = new AudioContext();
+        state.masterGain = state.audio.createGain();
+        state.masterGain.gain.value = 0.42;
+        state.masterGain.connect(state.audio.destination);
+      }
+
+      if (state.audio.state === "suspended") {
+        state.audio.resume();
+      }
+
+      return state.audio;
+    }
+
+    function tone(frequency, start, duration, type = "sine", volume = 0.16, destination = state.masterGain) {
+      const audio = ensureAudio();
+      if (!audio || !destination) {
+        return;
+      }
+
+      const oscillator = audio.createOscillator();
+      const gain = audio.createGain();
+      oscillator.type = type;
+      oscillator.frequency.setValueAtTime(frequency, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume, start + duration * 0.16);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      oscillator.connect(gain);
+      gain.connect(destination);
+      oscillator.start(start);
+      oscillator.stop(start + duration + 0.04);
+    }
+
+    function filteredNoise(start, duration, options = {}) {
+      const audio = ensureAudio();
+      if (!audio) {
+        return;
+      }
+
+      const {
+        type = "bandpass",
+        from = 600,
+        to = 1200,
+        q = 1.2,
+        volume = 0.12,
+        destination = state.masterGain,
+        reverseEnvelope = false
+      } = options;
+
+      const buffer = audio.createBuffer(1, Math.floor(audio.sampleRate * duration), audio.sampleRate);
+      const data = buffer.getChannelData(0);
+      let last = 0;
+      for (let index = 0; index < data.length; index += 1) {
+        const phase = index / data.length;
+        const envelope = reverseEnvelope ? Math.sin(phase * Math.PI) : 1 - phase;
+        last = last * 0.72 + (Math.random() * 2 - 1) * 0.28;
+        data[index] = last * envelope;
+      }
+
+      const source = audio.createBufferSource();
+      const filter = audio.createBiquadFilter();
+      const gain = audio.createGain();
+      source.buffer = buffer;
+      filter.type = type;
+      filter.Q.value = q;
+      filter.frequency.setValueAtTime(from, start);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(1, to), start + duration);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume, start + Math.min(0.08, duration * 0.22));
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(destination);
+      source.start(start);
+      source.stop(start + duration);
+    }
+
+    function noiseSweep(start, duration, direction) {
+      const audio = ensureAudio();
+      if (!audio) {
+        return;
+      }
+
+      const buffer = audio.createBuffer(1, Math.floor(audio.sampleRate * duration), audio.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let index = 0; index < data.length; index += 1) {
+        data[index] = (Math.random() * 2 - 1) * (1 - index / data.length);
+      }
+
+      const source = audio.createBufferSource();
+      const filter = audio.createBiquadFilter();
+      const gain = audio.createGain();
+      source.buffer = buffer;
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(direction < 0 ? 1800 : 240, start);
+      filter.frequency.exponentialRampToValueAtTime(direction < 0 ? 220 : 2200, start + duration);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.18, start + 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(state.masterGain);
+      source.start(start);
+      source.stop(start + duration);
+    }
+
+    function clockTick(start, direction, index, destination = state.masterGain) {
+      const audio = ensureAudio();
+      if (!audio || !destination) {
+        return;
+      }
+
+      const t = start + index * 0.048;
+      const high = direction < 0 ? 980 - index * 5 : 520 + index * 4;
+      const low = direction < 0 ? 150 - index * 0.6 : 96 + index * 0.7;
+      tone(Math.max(180, high), t, 0.018, "square", 0.032, destination);
+      tone(Math.max(52, low), t + 0.006, 0.045, "triangle", 0.038, destination);
+      filteredNoise(t, 0.032, {
+        type: "highpass",
+        from: 2800,
+        to: direction < 0 ? 1700 : 4200,
+        volume: 0.022,
+        destination
+      });
+    }
+
+    function servoWhine(start, duration, direction) {
+      const audio = ensureAudio();
+      if (!audio) {
+        return;
+      }
+
+      const filter = audio.createBiquadFilter();
+      const gain = audio.createGain();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(620, start);
+      filter.frequency.exponentialRampToValueAtTime(direction < 0 ? 260 : 1800, start + duration * 0.72);
+      filter.frequency.exponentialRampToValueAtTime(540, start + duration);
+      filter.Q.value = 0.65;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.11, start + 0.24);
+      gain.gain.exponentialRampToValueAtTime(0.045, start + duration * 0.72);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      filter.connect(gain);
+      gain.connect(state.masterGain);
+
+      const base = direction < 0 ? 174 : 82;
+      [0, 7, 12].forEach((offset, layer) => {
+        const oscillator = audio.createOscillator();
+        oscillator.type = layer === 0 ? "sawtooth" : "triangle";
+        oscillator.frequency.setValueAtTime(base + offset, start);
+        oscillator.frequency.exponentialRampToValueAtTime(direction < 0 ? base * 0.62 + offset : base * 3.2 + offset, start + duration * 0.78);
+        oscillator.frequency.exponentialRampToValueAtTime(direction < 0 ? base * 0.82 : base * 2.2, start + duration);
+        oscillator.connect(filter);
+        oscillator.start(start);
+        oscillator.stop(start + duration + 0.05);
+      });
+    }
+
+    function magneticLock(start) {
+      const audio = ensureAudio();
+      if (!audio) {
+        return;
+      }
+
+      tone(72, start, 0.42, "sine", 0.16);
+      tone(144, start + 0.018, 0.34, "triangle", 0.1);
+      tone(1180, start + 0.015, 0.055, "square", 0.04);
+      tone(760, start + 0.09, 0.07, "square", 0.028);
+      filteredNoise(start, 0.18, {
+        type: "bandpass",
+        from: 180,
+        to: 80,
+        q: 2.4,
+        volume: 0.14,
+        reverseEnvelope: true
+      });
+      filteredNoise(start + 0.12, 0.24, {
+        type: "highpass",
+        from: 4200,
+        to: 1800,
+        volume: 0.035
+      });
+    }
+
+    function shimmer(start, duration, direction) {
+      const audio = ensureAudio();
+      if (!audio) {
+        return;
+      }
+
+      const delay = audio.createDelay(1.2);
+      const feedback = audio.createGain();
+      const wet = audio.createGain();
+      delay.delayTime.value = direction < 0 ? 0.42 : 0.28;
+      feedback.gain.value = 0.42;
+      wet.gain.value = 0.2;
+      delay.connect(feedback);
+      feedback.connect(delay);
+      delay.connect(wet);
+      wet.connect(state.masterGain);
+
+      const scale = direction < 0
+        ? [932.33, 783.99, 659.25, 523.25, 392]
+        : [392, 523.25, 659.25, 783.99, 1174.66];
+
+      scale.forEach((frequency, index) => {
+        tone(frequency, start + index * 0.075, 0.42, "sine", 0.055, delay);
+      });
+    }
+
+    function subPulse(start, duration) {
+      const audio = ensureAudio();
+      if (!audio) {
+        return;
+      }
+
+      const oscillator = audio.createOscillator();
+      const gain = audio.createGain();
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(36, start);
+      oscillator.frequency.exponentialRampToValueAtTime(58, start + duration * 0.45);
+      oscillator.frequency.exponentialRampToValueAtTime(28, start + duration);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.18, start + 0.18);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      oscillator.connect(gain);
+      gain.connect(state.masterGain);
+      oscillator.start(start);
+      oscillator.stop(start + duration + 0.05);
+    }
+
+    function pageFlutter(start, count = 5) {
+      const audio = ensureAudio();
+      if (!audio) {
+        return;
+      }
+
+      for (let page = 0; page < count; page += 1) {
+        const duration = 0.09 + Math.random() * 0.05;
+        const buffer = audio.createBuffer(1, Math.floor(audio.sampleRate * duration), audio.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let index = 0; index < data.length; index += 1) {
+          const envelope = 1 - index / data.length;
+          data[index] = (Math.random() * 2 - 1) * envelope * 0.5;
+        }
+
+        const source = audio.createBufferSource();
+        const filter = audio.createBiquadFilter();
+        const gain = audio.createGain();
+        const t = start + page * 0.11;
+        filter.type = "highpass";
+        filter.frequency.value = 1400 + page * 120;
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.07, t + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+        source.buffer = buffer;
+        source.connect(filter);
+        filter.connect(gain);
+        gain.connect(state.masterGain);
+        source.start(t);
+        source.stop(t + duration);
+      }
+    }
+
+    function inkScratch(start) {
+      const audio = ensureAudio();
+      if (!audio) {
+        return;
+      }
+
+      const duration = 0.32;
+      const buffer = audio.createBuffer(1, Math.floor(audio.sampleRate * duration), audio.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let index = 0; index < data.length; index += 1) {
+        const phase = index / data.length;
+        const grit = Math.random() * 2 - 1;
+        data[index] = grit * Math.sin(phase * Math.PI) * 0.24;
+      }
+
+      const source = audio.createBufferSource();
+      const filter = audio.createBiquadFilter();
+      const gain = audio.createGain();
+      filter.type = "bandpass";
+      filter.frequency.value = 2200;
+      filter.Q.value = 1.6;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.045, start + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      source.buffer = buffer;
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(state.masterGain);
+      source.start(start);
+      source.stop(start + duration);
+    }
+
+    function playWarpSound(direction, intensity, durationMs = 2800) {
+      const audio = ensureAudio();
+      if (!audio) {
+        return;
+      }
+
+      const now = audio.currentTime;
+      const tickCount = clamp(intensity + 4, 6, 34);
+      const duration = prefersReducedMotion.matches ? 1.1 : clamp(durationMs / 1000, 2.2, 4.6);
+      const dry = audio.createGain();
+      const compressor = audio.createDynamicsCompressor();
+      const delay = audio.createDelay(0.55);
+      const feedback = audio.createGain();
+      const wet = audio.createGain();
+
+      compressor.threshold.value = -22;
+      compressor.knee.value = 18;
+      compressor.ratio.value = 8;
+      compressor.attack.value = 0.004;
+      compressor.release.value = 0.18;
+      dry.gain.value = 0.86;
+      delay.delayTime.setValueAtTime(direction < 0 ? 0.19 : 0.135, now);
+      feedback.gain.value = direction < 0 ? 0.26 : 0.18;
+      wet.gain.value = 0.16;
+      delay.connect(feedback);
+      feedback.connect(delay);
+      delay.connect(wet);
+      dry.connect(compressor);
+      wet.connect(compressor);
+      compressor.connect(state.masterGain);
+
+      for (let index = 0; index < tickCount; index += 1) {
+        clockTick(now, direction, index, dry);
+        if (index % 3 === 0) {
+          clockTick(now + 0.016, direction, index, delay);
+        }
+      }
+
+      servoWhine(now, duration, direction || 1);
+      subPulse(now, duration);
+      tone(direction < 0 ? 196 : 73.42, now, duration, "sine", 0.07, dry);
+      tone(direction < 0 ? 392 : 146.83, now + 0.08, duration * 0.78, "triangle", 0.038, dry);
+      filteredNoise(now + 0.02, duration, {
+        type: "bandpass",
+        from: direction < 0 ? 2600 : 180,
+        to: direction < 0 ? 190 : 3200,
+        q: 0.75,
+        volume: 0.11,
+        destination: dry
+      });
+      pageFlutter(now + 0.18, direction < 0 ? 6 : 4);
+      shimmer(now + 0.12, 1.4, direction || 1);
+      noiseSweep(now + 0.05, duration, direction || 1);
+      magneticLock(now + duration - 0.18);
+    }
+
+    function playArrivalSound() {
+      const audio = ensureAudio();
+      if (!audio) {
+        return;
+      }
+
+      const now = audio.currentTime;
+      magneticLock(now);
+      noiseSweep(now, 0.55, -1);
+      pageFlutter(now + 0.02, 3);
+      inkScratch(now + 0.18);
+      filteredNoise(now + 0.22, 0.7, {
+        type: "lowpass",
+        from: 900,
+        to: 120,
+        q: 0.9,
+        volume: 0.075,
+        reverseEnvelope: true
+      });
+      [261.63, 329.63, 392, 523.25, 659.25].forEach((frequency, index) => {
+        tone(frequency, now + 0.15 + index * 0.075, 1.1, "sine", 0.06);
+      });
+      tone(49, now, 1.2, "triangle", 0.075);
+      tone(98, now + 0.18, 1.05, "sine", 0.052);
+    }
+
+    function updateSoundToggle() {
+      controls.soundToggle.setAttribute("aria-pressed", String(state.soundEnabled));
+      controls.soundToggle.textContent = state.soundEnabled ? t("soundOn") : t("soundOff");
+    }
+
+    function sizeCanvas(canvas, ctx) {
+      canvas.width = Math.floor(state.width * state.ratio);
+      canvas.height = Math.floor(state.height * state.ratio);
+      canvas.style.width = `${state.width}px`;
+      canvas.style.height = `${state.height}px`;
+      ctx.setTransform(state.ratio, 0, 0, state.ratio, 0, 0);
+    }
+
+    function resizeClockParticles() {
+      const core = document.querySelector(".time-core");
+      if (!core) {
+        return;
+      }
+
+      const rect = core.getBoundingClientRect();
+      const width = Math.max(1, rect.width * 1.18);
+      const height = Math.max(1, rect.height * 1.18);
+      clockParticlesCanvas.width = Math.floor(width * state.ratio);
+      clockParticlesCanvas.height = Math.floor(height * state.ratio);
+      clockParticlesCanvas.style.width = `${width}px`;
+      clockParticlesCanvas.style.height = `${height}px`;
+      clockParticlesCtx.setTransform(state.ratio, 0, 0, state.ratio, 0, 0);
+    }
+
+    function createClockParticle(burst = false) {
+      const coreSize = Math.max(clockParticlesCanvas.clientWidth || 260, clockParticlesCanvas.clientHeight || 260);
+      const baseRadius = coreSize * (burst ? 0.2 : 0.29);
+      return {
+        size: (burst ? 1.6 : 0.9) + Math.random() * (burst ? 3.6 : 2.4),
+        speed: (0.45 + Math.random() * 0.9) * (burst ? 1.9 : 1),
+        angle: Math.random() * Math.PI * 2,
+        hue: Math.random() > 0.48 ? 44 + Math.random() * 16 : 184 + Math.random() * 18,
+        life: burst ? 1.7 : 0.8 + Math.random() * 0.7,
+        orbitRadius: baseRadius + Math.random() * coreSize * (burst ? 0.28 : 0.16),
+        drift: (Math.random() - 0.5) * 0.7
+      };
+    }
+
+    function drawClockParticles() {
+      const width = clockParticlesCanvas.clientWidth;
+      const height = clockParticlesCanvas.clientHeight;
+      if (!width || !height) {
+        return;
+      }
+
+      clockParticlesCtx.clearRect(0, 0, width, height);
+
+      const maxParticles = prefersReducedMotion.matches
+        ? 0
+        : state.energy > 60
+          ? 34
+          : state.energy > 25
+            ? 24
+            : 14;
+
+      while (state.clockParticles.length < maxParticles) {
+        state.clockParticles.push(createClockParticle());
+      }
+
+      if (state.clockParticles.length > maxParticles) {
+        state.clockParticles.length = maxParticles;
+      }
+
+      const centerX = width / 2;
+      const centerY = height / 2;
+      const direction = document.body.classList.contains("direction-past") ? -1 : 1;
+
+      state.clockParticles.forEach((particle, index) => {
+        particle.angle += direction * particle.speed * (0.012 + state.energy * 0.00008);
+        particle.orbitRadius += particle.drift;
+        particle.life -= particle.life > 1 ? 0.012 : 0.0048;
+
+        if (particle.life <= 0 || particle.orbitRadius < width * 0.18 || particle.orbitRadius > width * 0.58) {
+          state.clockParticles[index] = createClockParticle();
+          return;
+        }
+
+        const x = centerX + Math.cos(particle.angle) * particle.orbitRadius;
+        const y = centerY + Math.sin(particle.angle) * particle.orbitRadius * 0.64;
+        const alpha = clamp(particle.life, 0, 1) * (state.energy > 30 ? 0.9 : 0.55);
+        const trail = 7 + state.energy * 0.1;
+
+        clockParticlesCtx.save();
+        clockParticlesCtx.globalAlpha = alpha;
+        clockParticlesCtx.shadowBlur = 10 + state.energy * 0.08;
+        clockParticlesCtx.shadowColor = `hsla(${particle.hue}, 100%, 72%, 0.78)`;
+        clockParticlesCtx.fillStyle = `hsla(${particle.hue}, 100%, 86%, ${alpha})`;
+        clockParticlesCtx.beginPath();
+        clockParticlesCtx.arc(x, y, particle.size, 0, Math.PI * 2);
+        clockParticlesCtx.fill();
+
+        if (state.energy > 35) {
+          clockParticlesCtx.globalAlpha = alpha * 0.42;
+          clockParticlesCtx.beginPath();
+          clockParticlesCtx.arc(
+            x - Math.cos(particle.angle) * trail * direction,
+            y - Math.sin(particle.angle) * trail * 0.64 * direction,
+            particle.size * 0.62,
+            0,
+            Math.PI * 2
+          );
+          clockParticlesCtx.fill();
+        }
+        clockParticlesCtx.restore();
+      });
+    }
+
+    function burstClockParticles(count = 35) {
+      if (prefersReducedMotion.matches) {
+        return;
+      }
+
+      for (let index = 0; index < count; index += 1) {
+        state.clockParticles.push(createClockParticle(true));
+      }
+    }
+
+    function viewportSize() {
+      const viewport = window.visualViewport;
+      const doc = document.documentElement;
+      return {
+        width: Math.max(240, Math.round(viewport?.width || window.innerWidth || doc.clientWidth || 320)),
+        height: Math.max(180, Math.round(viewport?.height || window.innerHeight || doc.clientHeight || 320))
+      };
+    }
+
+    function resize() {
+      const viewport = viewportSize();
+      state.width = viewport.width;
+      state.height = viewport.height;
+      state.ratio = Math.min(window.devicePixelRatio || 1, 2);
+      document.documentElement.style.setProperty("--frame-h", `${state.height}px`);
+      const framed = window.self !== window.top || state.width < 900 || state.height < 760;
+      const compact = framed || state.width < 980 || state.height < 760;
+      const tiny = state.width < 560 || state.height < 540 || (state.width < 760 && state.height < 720);
+      const extreme = state.width < 380 || state.height < 500;
+      document.documentElement.classList.toggle("is-framed", framed);
+      document.documentElement.classList.toggle("fit-screen", true);
+      document.documentElement.classList.toggle("frame-compact", compact);
+      document.documentElement.classList.toggle("frame-tiny", tiny);
+      document.documentElement.classList.toggle("fit-extreme", extreme);
+      const device = deviceProfile();
+      state.deviceScore = device.score;
+      state.particleBudget = tiny ? Math.min(device.maxParticles, 150) : compact ? Math.min(device.maxParticles, 280) : device.maxParticles;
+      state.ringBudget = tiny ? Math.min(device.rings, 8) : compact ? Math.min(device.rings, 14) : device.rings;
+      sizeCanvas(matrixCanvas, matrixCtx);
+      sizeCanvas(riftCanvas, riftCtx);
+      resizeClockParticles();
+      setFocus();
+
+      const spread = Math.max(state.width, state.height);
+      const count = prefersReducedMotion.matches
+        ? clamp(Math.floor((state.width * state.height) / 9000), 40, 120)
+        : clamp(Math.floor((state.width * state.height) / (state.height < 560 ? 5200 : 3600)), 50, state.particleBudget);
+      state.particles = Array.from({ length: count }, () => ({
+        x: (Math.random() - 0.5) * spread,
+        y: (Math.random() - 0.5) * spread,
+        z: Math.random() * state.width + 1,
+        size: 0.45 + Math.random() * 1.7,
+        hue: Math.random() * 80 - 40
+      }));
+
+      const ringCount = prefersReducedMotion.matches ? 8 : state.height < 560 ? Math.min(10, state.ringBudget) : state.ringBudget;
+      state.rings = Array.from({ length: ringCount }, (_, index) => ({
+        z: index / ringCount,
+        twist: Math.random() * Math.PI * 2
+      }));
+
+      const columns = prefersReducedMotion.matches
+        ? Math.ceil(state.width / 56)
+        : Math.ceil(state.width / (tiny ? Math.max(device.matrixStep, 42) : compact ? Math.max(device.matrixStep, 30) : device.matrixStep));
+      state.glyphs = Array.from({ length: columns }, (_, index) => ({
+        x: index * (prefersReducedMotion.matches ? 56 : tiny ? Math.max(device.matrixStep, 42) : compact ? Math.max(device.matrixStep, 30) : device.matrixStep),
+        y: Math.random() * state.height,
+        speed: 1.2 + Math.random() * 4.2,
+        length: 8 + Math.floor(Math.random() * 22)
+      }));
+    }
+
+    function requestResize() {
+      if (state.resizeQueued) {
+        return;
+      }
+
+      state.resizeQueued = true;
+      requestAnimationFrame(() => {
+        state.resizeQueued = false;
+        resize();
+      });
+    }
+
+    function resetParticle(particle) {
+      const spread = Math.max(state.width, state.height);
+      particle.x = (Math.random() - 0.5) * spread;
+      particle.y = (Math.random() - 0.5) * spread;
+      particle.z = state.width;
+      particle.size = 0.45 + Math.random() * 1.7;
+      particle.hue = Math.random() * 80 - 40;
+    }
+
+    function drawMatrix(time) {
+      if (prefersReducedMotion.matches) {
+        return;
+      }
+
+      if (time - state.lastMatrix < 34) {
+        return;
+      }
+      state.lastMatrix = time;
+
+      const chars = state.lang === "zh"
+        ? "重生穿越回归改命因果红线镜书010101"
+        : "REBIRTHFATEMIRRORTHREAD010101<>[]{}";
+
+      matrixCtx.fillStyle = `rgba(5, 4, 7, ${state.energy > 10 ? 0.17 : 0.28})`;
+      matrixCtx.fillRect(0, 0, state.width, state.height);
+      matrixCtx.font = "16px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+
+      state.glyphs.forEach((drop) => {
+        for (let i = 0; i < drop.length; i += 1) {
+          const y = drop.y - i * 18;
+          const alpha = clamp(1 - i / drop.length, 0.08, 0.88);
+          const char = chars[Math.floor(Math.random() * chars.length)];
+          matrixCtx.fillStyle = i === 0
+            ? `rgba(255, 240, 202, ${alpha})`
+            : `rgba(255, 211, 122, ${alpha * (0.25 + state.energy / 180)})`;
+          matrixCtx.fillText(char, drop.x, y);
+        }
+
+        drop.y += drop.speed + state.energy * 0.022;
+        if (drop.y - drop.length * 18 > state.height) {
+          drop.y = -40;
+          drop.speed = 1.2 + Math.random() * 4.2;
+        }
+      });
+    }
+
+    function drawRift() {
+      const focus = state.focusX && state.focusY ? { x: state.focusX, y: state.focusY } : setFocus();
+      const cx = focus.x + (Math.random() - 0.5) * state.shake;
+      const cy = focus.y + (Math.random() - 0.5) * state.shake;
+
+      state.speed += (state.targetSpeed - state.speed) * 0.05;
+      state.energy += (state.targetEnergy - state.energy) * 0.055;
+      state.hue += (state.targetHue - state.hue) * 0.04;
+      state.shake *= 0.93;
+
+      riftCtx.fillStyle = `rgba(5, 4, 8, ${state.energy > 5 ? 0.18 : 0.34})`;
+      riftCtx.fillRect(0, 0, state.width, state.height);
+
+      const radius = 42 + state.energy * 1.5;
+      const glow = riftCtx.createRadialGradient(cx, cy, 2, cx, cy, radius);
+      glow.addColorStop(0, `hsla(${state.hue}, 100%, 86%, ${0.36 + state.energy / 220})`);
+      glow.addColorStop(0.24, `hsla(${state.hue + 42}, 98%, 60%, ${0.18 + state.energy / 260})`);
+      glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      riftCtx.fillStyle = glow;
+      riftCtx.beginPath();
+      riftCtx.arc(cx, cy, radius, 0, Math.PI * 2);
+      riftCtx.fill();
+
+      riftCtx.save();
+      riftCtx.translate(cx, cy);
+      riftCtx.globalCompositeOperation = "lighter";
+
+      state.rings.forEach((ring) => {
+        ring.z -= 0.003 + state.speed * 0.001;
+        if (ring.z <= 0) {
+          ring.z = 1;
+          ring.twist = Math.random() * Math.PI * 2;
+        }
+
+        const depth = 1 - ring.z;
+        const ringRadius = 35 + depth * Math.max(state.width, state.height) * 0.8;
+        const wobble = Math.sin(performance.now() * 0.0016 + ring.twist) * depth * 26;
+        riftCtx.beginPath();
+        riftCtx.ellipse(wobble, -wobble * 0.5, ringRadius, ringRadius * (0.42 + depth * 0.24), ring.twist + depth * 2.8, 0, Math.PI * 2);
+        riftCtx.strokeStyle = `hsla(${state.hue + depth * 70}, 100%, ${62 + depth * 18}%, ${clamp(depth * state.energy / 88, 0.04, 0.5)})`;
+        riftCtx.lineWidth = 1 + depth * 5;
+        riftCtx.stroke();
+      });
+
+      state.particles.forEach((particle) => {
+        const previousZ = particle.z;
+        particle.z -= state.speed * (8 + state.energy * 0.12);
+        if (particle.z <= 1) {
+          resetParticle(particle);
+        }
+
+        const scale = state.width / particle.z;
+        const oldScale = state.width / previousZ;
+        const x = particle.x * scale;
+        const y = particle.y * scale;
+        const oldX = particle.x * oldScale;
+        const oldY = particle.y * oldScale;
+        const alpha = clamp(1 - particle.z / state.width + state.energy / 150, 0.14, 1);
+
+        riftCtx.beginPath();
+        riftCtx.strokeStyle = `hsla(${state.hue + particle.hue}, 100%, 72%, ${alpha})`;
+        riftCtx.lineWidth = particle.size * (1 + state.speed / 4.4);
+        riftCtx.moveTo(oldX, oldY);
+        riftCtx.lineTo(x, y);
+        riftCtx.stroke();
+      });
+
+      riftCtx.restore();
+      ui.energy.textContent = `${Math.round(state.energy)}%`;
+      ui.energyBar.style.width = `${Math.round(state.energy)}%`;
+      document.documentElement.style.setProperty("--energy", `${state.energy}`);
+    }
+
+    function animate(time = 0) {
+      drawMatrix(time);
+      drawRift();
+      drawClockParticles();
+      requestAnimationFrame(animate);
+    }
+
+    function buildPlan() {
+      const key = controls.mode.value;
+      const meta = modeMeta[key];
+      const [modeTitle, modeDescription] = modeText(key);
+      const anchor = controls.anchor.value.trim().replace(/\s+/g, " ");
+      const target = anchor || meta.seed;
+      const clock = clockDirection();
+      const profile = chronoProfile({ target, clock, meta, hasAnchor: Boolean(anchor) });
+      const outcome = poeticOutcomes[state.lang]?.[key] || poeticOutcomes.vi[key];
+      const ai = chronoAIThink();
+      const aiBoost = (ai.recommendation ? 6 : 2) + ai.cognition.gain;
+      const strategySpeed = {
+        "deep-warp": 1.12,
+        "observe-and-adapt": 0.94,
+        "stabilize-long-jump": 1.04,
+        "precision-lock": 0.9
+      }[ai.cognition.strategy] || 1;
+
+      return {
+        title: anchor ? t("customTitle") : modeTitle,
+        description: `${modeDescription} ${outcome}`,
+        signal: target,
+        coordinate: coordinateFor(target),
+        progress: clamp(profile.progress + aiBoost, 0, 100),
+        hue: ai.recommendation ? modeMeta[ai.recommendedMode].hue : profile.hue,
+        clock,
+        profile: {
+          ...profile,
+          energy: clamp(profile.energy + aiBoost, 0, 100),
+          speed: clamp(profile.speed * strategySpeed, 2.2, 13.5),
+          shake: profile.shake + (ai.recommendation ? 3 : 1) + Math.round(ai.cognition.autonomy * 4)
+        },
+        ai
+      };
+    }
+
+    function startWarp() {
+      const plan = buildPlan();
+      const timing = travelTiming(plan.clock, plan.profile);
+      clearTimers();
+      document.body.classList.remove("warping", "locked");
+      state.isWarping = true;
+      setClockHands({
+        direction: 0,
+        intensity: 0,
+        duration: 0,
+        targetDate: new Date()
+      });
+      void document.body.offsetWidth;
+      document.body.classList.add("warping");
+      setDirectionClass(plan.clock.direction);
+      document.documentElement.style.setProperty("--warp-duration", `${timing.duration}ms`);
+
+      controls.launch.disabled = true;
+      state.targetEnergy = plan.profile.energy;
+      state.targetSpeed = plan.profile.speed;
+      state.targetHue = plan.hue;
+      state.shake = Math.round(plan.profile.shake * 0.62);
+      const spinDirection = plan.clock.direction;
+      const spinIntensity = spinDirection === 0
+        ? plan.profile.spinIntensity
+        : prefersReducedMotion.matches
+          ? 1
+          : plan.profile.spinIntensity;
+      const audioIntensity = clamp(Math.round(Math.log10(spinIntensity + 1) * 12), 4, 48);
+      playWarpSound(spinDirection || 1, audioIntensity, timing.duration);
+      burstClockParticles(36);
+      setClockHands({
+        direction: spinDirection,
+        intensity: spinIntensity,
+        duration: Math.max(300, timing.settleAt),
+        targetDate: selectedDateTime() || new Date(),
+        turns: plan.profile.spinTurns
+      });
+      ui.status.textContent = t("charging");
+      ui.signal.textContent = t("signalCharge");
+      ui.coordinate.textContent = `${t("coordinate")}: ${plan.coordinate}`;
+      ui.returnPoint.textContent = `${t("returnPoint")}: ${returnLabel()}`;
+      ui.timeDirection.textContent = clockDirectionLabel(plan.clock, plan.profile.spinTurns);
+
+      schedule(() => {
+        ui.status.textContent = t("folding");
+        ui.signal.textContent = t("signalFold");
+        ui.energyBar.style.width = "100%";
+        state.shake = plan.profile.shake;
+      }, timing.chargeAt);
+
+      schedule(() => {
+        setDestination(plan.title);
+        ui.description.textContent = plan.description;
+        ui.signal.textContent = `${t("coordinate")}: ${plan.signal}`;
+        ui.energyBar.style.width = `${plan.progress}%`;
+        ui.status.textContent = t("arrived");
+        saveJourney(plan);
+        playArrivalSound();
+      }, timing.revealAt);
+
+      schedule(() => {
+        setClockHands({
+          direction: 0,
+          intensity: 0,
+          duration: 0,
+          targetDate: selectedDateTime() || new Date()
+        });
+        document.body.classList.add("locked");
+      }, timing.settleAt);
+
+      schedule(() => {
+        state.targetEnergy = 0;
+        state.targetSpeed = 0.55;
+        controls.launch.disabled = false;
+        document.body.classList.remove("warping");
+        state.isWarping = false;
+        ui.status.textContent = t("ready");
+      }, timing.releaseAt);
+
+      schedule(() => {
+        document.body.classList.remove("locked");
+      }, timing.releaseAt + 900);
+    }
+
+    function changeLanguage() {
+      const currentMode = controls.mode.value || "rebirth";
+      state.lang = controls.language.value;
+      renderText(true);
+      controls.mode.value = currentMode;
+      updatePassiveReadout();
+    }
+
+    controls.language.addEventListener("change", changeLanguage);
+    controls.mode.addEventListener("change", () => {
+      if (!controls.anchor.value.trim()) {
+        state.targetHue = modeMeta[controls.mode.value].hue;
+      }
+      showSmartSuggestions();
+      updatePassiveReadout();
+      updateChronoAI();
+    });
+    controls.anchor.addEventListener("input", () => {
+      updatePassiveReadout();
+      updateChronoAI();
+    });
+    controls.date.addEventListener("change", () => {
+      updatePassiveReadout();
+      updateChronoAI();
+    });
+    controls.time.addEventListener("change", () => {
+      updatePassiveReadout();
+      updateChronoAI();
+    });
+    controls.launch.addEventListener("click", startWarp);
+    controls.soundToggle.addEventListener("click", () => {
+      state.soundEnabled = !state.soundEnabled;
+      if (!state.soundEnabled && state.masterGain) {
+        state.masterGain.gain.setTargetAtTime(0.0001, state.audio.currentTime, 0.03);
+      } else if (state.masterGain) {
+        state.masterGain.gain.setTargetAtTime(0.34, state.audio.currentTime, 0.03);
+      }
+      updateSoundToggle();
+    });
+    window.addEventListener("resize", requestResize);
+    window.addEventListener("orientationchange", requestResize);
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", requestResize);
+      window.visualViewport.addEventListener("scroll", requestResize);
+    }
+    if (typeof prefersReducedMotion.addEventListener === "function") {
+      prefersReducedMotion.addEventListener("change", requestResize);
+    } else if (typeof prefersReducedMotion.addListener === "function") {
+      prefersReducedMotion.addListener(requestResize);
+    }
+
+    loadHistory();
+    renderText(true);
+    controls.mode.value = "rebirth";
+    resize();
+    updatePassiveReadout();
+    showSmartSuggestions();
+    updateChronoAI();
+    renderHistory();
+    setInterval(() => {
+      if (!state.isWarping) {
+        setClockHands({
+          direction: 0,
+          intensity: 0,
+          duration: 260,
+          targetDate: new Date()
+        });
+      }
+    }, 1000);
+    animate();
+  </script>
+</body>
+</html>
