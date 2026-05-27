@@ -1392,6 +1392,122 @@
       white-space: normal;
     }
 
+    html.rune-mode {
+      --bg: #030503;
+      --ink: #fff2d6;
+      --soft: rgba(255, 242, 214, 0.74);
+      --dim: rgba(255, 242, 214, 0.5);
+      --line: rgba(218, 178, 96, 0.22);
+      --glass: rgba(10, 13, 10, 0.72);
+      --panel-top: rgba(25, 22, 15, 0.9);
+      --gold: #f0c15e;
+      --red: #b94a35;
+      --cyan: #94ffd2;
+      --violet: #c9a46a;
+      --green: #9dff9b;
+      --direction-tone: #f0c15e;
+    }
+
+    html.rune-mode body {
+      background:
+        radial-gradient(circle at var(--focus-x) var(--focus-y), rgba(240, 193, 94, 0.2), transparent 31%),
+        radial-gradient(circle at 14% 18%, rgba(148, 255, 210, 0.11), transparent 27%),
+        radial-gradient(circle at 82% 80%, rgba(185, 74, 53, 0.13), transparent 30%),
+        linear-gradient(135deg, #030503 0%, #17130c 48%, #040403 100%);
+    }
+
+    html.rune-mode .panel,
+    html.rune-mode .vision {
+      border-color: rgba(240, 193, 94, 0.28);
+      background:
+        linear-gradient(145deg, rgba(255, 240, 198, 0.08), transparent 24%),
+        repeating-linear-gradient(115deg, rgba(240, 193, 94, 0.035) 0 1px, transparent 1px 14px),
+        linear-gradient(180deg, rgba(30, 25, 14, 0.9), rgba(6, 9, 7, 0.72));
+      box-shadow:
+        0 24px 82px rgba(0, 0, 0, 0.56),
+        inset 0 1px 0 rgba(255, 242, 214, 0.1),
+        inset 0 -28px 58px rgba(0, 0, 0, 0.3),
+        0 0 54px rgba(240, 193, 94, 0.12),
+        0 0 92px rgba(148, 255, 210, 0.06);
+    }
+
+    html.rune-mode .panel::before,
+    html.rune-mode .vision::after {
+      border-color: rgba(240, 193, 94, 0.16);
+      box-shadow:
+        -5px -5px 0 -3px rgba(240, 193, 94, 0.42),
+        5px -5px 0 -3px rgba(148, 255, 210, 0.22),
+        -5px 5px 0 -3px rgba(185, 74, 53, 0.24);
+    }
+
+    html.rune-mode .brand,
+    html.rune-mode .title,
+    html.rune-mode .destination,
+    html.rune-mode .signal,
+    html.rune-mode label,
+    html.rune-mode .launch,
+    html.rune-mode .history-title,
+    html.rune-mode .ai-head {
+      font-family: "Segoe UI Symbol", "Noto Sans Runic", Georgia, serif;
+      letter-spacing: 0.08em;
+      text-shadow:
+        0 0 12px rgba(240, 193, 94, 0.34),
+        0 0 26px rgba(148, 255, 210, 0.12);
+    }
+
+    html.rune-mode .title,
+    html.rune-mode .destination {
+      color: #fff0c8;
+      text-transform: none;
+      filter: drop-shadow(0 0 18px rgba(240, 193, 94, 0.2));
+    }
+
+    html.rune-mode .clock-face {
+      border-color: rgba(240, 193, 94, 0.54);
+      background:
+        radial-gradient(circle at 50% 50%, rgba(148, 255, 210, 0.16), transparent 18%),
+        repeating-conic-gradient(from 0deg, rgba(240, 193, 94, 0.16) 0 2deg, transparent 2deg 12deg),
+        radial-gradient(circle, rgba(19, 15, 9, 0.92), rgba(2, 4, 3, 0.96));
+      box-shadow:
+        inset 0 0 0 8px rgba(240, 193, 94, 0.08),
+        inset 0 0 46px rgba(0, 0, 0, 0.7),
+        0 0 54px rgba(240, 193, 94, 0.2);
+    }
+
+    html.rune-mode .clock-face::after {
+      content: "ᚠ ᚢ ᚦ ᚨ ᚱ ᚲ ᚷ ᚹ ᚺ ᚾ ᛁ ᛃ ᛇ ᛈ ᛉ ᛊ ᛏ ᛒ ᛖ ᛗ ᛚ ᛜ ᛞ ᛟ";
+      position: absolute;
+      inset: 12%;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      color: rgba(255, 224, 150, 0.34);
+      font-family: "Segoe UI Symbol", "Noto Sans Runic", serif;
+      font-size: clamp(0.48rem, 1.2vw, 0.72rem);
+      line-height: 1.7;
+      text-align: center;
+      letter-spacing: 0.34em;
+      pointer-events: none;
+      text-shadow: 0 0 12px rgba(240, 193, 94, 0.28);
+    }
+
+    html.rune-mode .result-scroll,
+    html.rune-mode .history-panel,
+    html.rune-mode .ai-panel {
+      border-color: rgba(240, 193, 94, 0.2);
+      background:
+        linear-gradient(135deg, rgba(240, 193, 94, 0.08), transparent 48%),
+        repeating-linear-gradient(90deg, rgba(255, 242, 214, 0.026) 0 1px, transparent 1px 16px),
+        rgba(0, 0, 0, 0.22);
+    }
+
+    html.rune-mode .suggestion-chip,
+    html.rune-mode .chips span,
+    html.rune-mode .sound-toggle {
+      border-color: rgba(240, 193, 94, 0.28);
+      background: rgba(240, 193, 94, 0.08);
+    }
+
     .burst,
     .flash {
       position: fixed;
@@ -2703,6 +2819,7 @@
           <option value="vi">VI</option>
           <option value="en">EN</option>
           <option value="zh">中文</option>
+          <option value="rune">ᚱᚢᚾᛖ</option>
         </select>
       </div>
 
@@ -2972,6 +3089,41 @@
           villainess: ["改命", "再没有一句话可以替你写好命运。你握住笔，拨动指针，让旧结局开始洇开。"],
           final: ["最后机会", "所有日子收束成一滴墨。若你此刻回去，就必须清醒地活完它。"]
         }
+      },
+      rune: {
+        system: "ᚲᚺᚱᛟᚾᛁᚲᛚᛖ ᚷᚨᛏᛖ",
+        hero: "ᚱᛖᛏᚢᚱᚾ",
+        subtitle: "ᚲᚺᛟᛟᛋᛖ ᚦᛖ ᛗᛖᛗᛟᚱᚤ ᛋᛏᛟᚾᛖ. ᛋᛖᛏ ᚦᛖ ᚺᛟᚢᚱ. ᛏᚢᚱᚾ ᚦᛖ ᚲᛚᛟᚲᚲ.",
+        modeLabel: "ᚱᛁᛏᚢᚨᛚ",
+        anchorLabel: "ᛗᛖᛗᛟᚱᚤ ᚱᚢᚾᛖ",
+        anchorPlaceholder: "ᛖᚷ: ᚱᚨᛁᚾ, ᛚᛖᛏᛏᛖᚱ, ᛟᛚᛞ ᛟᚨᚦ",
+        dateLabel: "ᚱᛖᛏᚢᚱᚾ ᛞᚨᚤ",
+        timeLabel: "ᚺᛟᚢᚱ ᛗᚨᚱᚲ",
+        launch: "ᛏᚢᚱᚾ ᚦᛖ ᚱᚢᚾᛖ ᚲᛚᛟᚲᚲ",
+        soundOn: "ᛋᛟᚢᚾᛞ: ᛟᚾ",
+        soundOff: "ᛋᛟᚢᚾᛞ: ᛟᚠᚠ",
+        ready: "ᚱᛖᚨᛞᚤ",
+        charging: "ᛁᚾᚲ ᚨᚹᚨᚲᛖᚾᛋ",
+        folding: "ᛏᛁᛗᛖ ᚠᛟᛚᛞᛋ",
+        arrived: "ᚷᚨᛏᛖ ᛟᛈᛖᚾ",
+        signalReady: "ᚦᛖ ᛋᛏᛟᚾᛖ ᛋᛚᛖᛖᛈᛋ",
+        signalCharge: "ᛗᛖᛗᛟᚱᚤ ᚱᚢᚾᛖ ᛒᛁᚾᛞᛋ",
+        signalFold: "ᛟᛚᛞ ᛏᛁᛗᛖ ᛁᛋ ᚱᛖᚹᚱᛁᛏᛏᛖᚾ",
+        introTitle: "ᛋᛖᚲᛟᚾᛞ ᛚᛁᚠᛖ",
+        introText: "ᚦᛖ ᚱᚢᚾᛖ ᚲᛚᛟᚲᚲ ᚹᚨᛁᛏᛋ. ᚷᛁᚠ ᛁᛏ ᚨ ᛗᛖᛗᛟᚱᚤ ᚨᚾᛞ ᛁᛏ ᚹᛁᛚᛚ ᚲᚢᛏ ᚦᛖ ᚹᛖᛒ ᛟᚠ ᛏᛁᛗᛖ.",
+        returnPoint: "ᚱᛖᛏᚢᚱᚾ ᛗᚨᚱᚲ",
+        coordinate: "ᛁᚾᚲ ᚱᚢᚾᛖ",
+        customTitle: "ᚦᚤ ᛗᛖᛗᛟᚱᚤ",
+        historyTitle: "ᛟᛚᛞ ᛈᚨᚦᛋ",
+        aiTitle: "ᚲᚺᚱᛟᚾᛟ ᚱᚢᚾᛖ ᛗᛁᚾᛞ",
+        destinationText: "ᛗᛖᛗᛟᚱᚤ: {target}. ᚱᛖᛏᚢᚱᚾ: {returnPoint}.",
+        modes: {
+          rebirth: ["ᚱᛖᛒᛁᚱᚦ", "ᚦᚢ ᚨᚹᚨᚲᛖᛋᛏ ᚹᚺᛖᚱᛖ ᚦᛖ ᛈᚨᛋᛏ ᚹᚨᛋ ᛋᛖᚨᛚᛖᛞ. ᛟᛚᛞ ᛈᚨᛈᛖᚱ, ᚱᚨᛁᚾ, ᚨᚾᛞ ᚢᚾᛋᛈᛟᚲᛖᚾ ᚹᛟᚱᛞᛋ ᚱᛁᛋᛖ."],
+          transmigration: ["ᚹᚨᛚᚲ ᛒᛖᛏᚹᛖᛖᚾ", "ᚦᚢ ᛋᛏᛖᛈᛈᛖᛋᛏ ᚦᚱᛟᚢᚷᚺ ᚦᛖ ᚱᛁᚠᛏ. ᚦᛖ ᚹᛟᚱᛚᛞ ᛗᚨᚤ ᚲᚺᚨᚾᚷᛖ, ᛗᛖᛗᛟᚱᚤ ᚱᛖᛗᚨᛁᚾᛋ."],
+          regression: ["ᚱᛖᚷᚱᛖᛋᛋᛁᛟᚾ", "ᚦᚢ ᛏᚢᚱᚾᛖᛋᛏ ᛏᛁᛗᛖ ᛒᚨᚲᚲ ᛚᛁᚲᛖ ᚨᚾ ᛟᛚᛞ ᛈᚨᚷᛖ. ᚦᛖ ᚲᚺᛟᛁᚲᛖ ᚹᚨᛁᛏᛋ ᚠᛟᚱ ᚦᚤ ᚺᚨᚾᛞ."],
+          villainess: ["ᚱᛖᚹᚱᛁᛏᛖ ᚠᚨᛏᛖ", "ᚾᛟ ᚱᚢᚾᛖ ᛗᚨᚤ ᛒᛁᚾᛞ ᚦᛖᛖ. ᚦᚢ ᚺᛟᛚᛞᛖᛋᛏ ᚦᛖ ᚲᚨᚱᚡᛁᚾᚷ ᚦᚨᛏ ᛟᛈᛖᚾᛋ ᚠᚨᛏᛖ."],
+          final: ["ᛚᚨᛋᛏ ᚷᚨᛏᛖ", "ᚨᛚᛚ ᛞᚨᚤᛋ ᚲᛟᛚᛚᚨᛈᛋᛖ ᛁᚾᛏᛟ ᛟᚾᛖ ᚱᚢᚾᛖ. ᛁᚠ ᚦᚢ ᚱᛖᛏᚢᚱᚾᛖᛋᛏ, ᛚᛁᚡᛖ ᚨᚹᚨᚲᛖ."]
+        }
       }
     };
 
@@ -3004,6 +3156,13 @@
         regression: ["说再见之前", "错误投资之前", "退学之前", "和家人争吵之前"],
         villainess: ["被冤枉的时候", "被背叛的瞬间", "失去一切之前", "没人相信你的那天"],
         final: ["差点放弃的瞬间", "你沉默的那天", "最后决定之前", "无法入睡的夜晚"]
+      },
+      rune: {
+        rebirth: ["ᚱᚨᛁᚾ ᛒᛖᚠᛟᚱᛖ ᛞᚨᚹᚾ", "ᚦᛖ ᛟᛚᛞ ᛚᛖᛏᛏᛖᚱ", "ᚠᛁᚱᛋᛏ ᛗᛖᛖᛏᛁᚾᚷ", "ᚦᛖ ᚺᛟᚢᚱ ᚦᛟᚢ ᚠᛖᛚᛚ", "ᚦᛖ ᛞᚨᚤ ᚦᛟᚢ ᛚᛟᛋᛏ"],
+        transmigration: ["ᚦᛖ ᚷᚨᛏᛖ ᛒᛖᛏᚹᛖᛖᚾ", "ᛋᚢᛗᛗᛖᚱ ᛟᚠ ᚨᚾᛟᚦᛖᚱ ᚹᛟᚱᛚᛞ", "ᛒᛖᚠᛟᚱᛖ ᚦᛖ ᚲᚱᚨᛋᚺ", "ᚦᛖ ᛟᛚᛞ ᚺᚨᛚᛚ"],
+        regression: ["ᛒᛖᚠᛟᚱᛖ ᚠᚨᚱᛖᚹᛖᛚᛚ", "ᛒᛖᚠᛟᚱᛖ ᚦᛖ ᚹᚱᛟᚾᚷ ᛟᚨᚦ", "ᛒᛖᚠᛟᚱᛖ ᚦᛖ ᛒᚱᛟᚲᛖᚾ ᚲᚺᛟᛁᚲᛖ", "ᛒᛖᚠᛟᚱᛖ ᚦᛖ ᚠᛁᚱᛖ"],
+        villainess: ["ᚹᚺᛖᚾ ᚠᚨᛏᛖ ᛚᛁᛖᛞ", "ᚦᛖ ᛒᛖᛏᚱᚨᚤᚨᛚ ᚱᚢᚾᛖ", "ᛒᛖᚠᛟᚱᛖ ᚨᛚᛚ ᚹᚨᛋ ᛚᛟᛋᛏ", "ᚾᛟ ᛟᚾᛖ ᛒᛖᛚᛁᛖᚡᛖᛞ"],
+        final: ["ᚦᛖ ᛚᚨᛋᛏ ᛒᚱᛖᚨᚦ", "ᚦᛖ ᛋᛁᛚᛖᚾᛏ ᛞᚨᚤ", "ᛒᛖᚠᛟᚱᛖ ᚦᛖ ᛚᚨᛋᛏ ᚲᚺᛟᛁᚲᛖ", "ᚦᛖ ᛋᛚᛖᛖᛈᛚᛖᛋᛋ ᚾᛁᚷᚺᛏ"]
       }
     };
 
@@ -3028,6 +3187,13 @@
         regression: "旧页被翻回。这一次，你清醒地重新书写。",
         villainess: "命运不再被预先写好。笔已经在你手中。",
         final: "这是最后一次开启。宇宙正在听见你的每一次心跳。"
+      },
+      rune: {
+        rebirth: "ᚦᛖ ᛟᛚᛞ ᛗᛁᛋᛏᚨᚲᛖ ᛁᛋ ᚾᛟᛏ ᚤᛖᛏ ᚲᚨᚱᚡᛖᛞ. ᚦᚤ ᚺᚨᚾᛞ ᚱᛁᛋᛖᛋ ᚨᚷᚨᛁᚾ.",
+        transmigration: "ᚦᛖ ᚹᛟᚱᛚᛞ ᛋᚺᛁᚠᛏᛋ, ᚤᛖᛏ ᚦᛖ ᛗᛖᛗᛟᚱᚤ ᚠᛁᚱᛖ ᚺᛟᛚᛞᛋ.",
+        regression: "ᚦᛖ ᛟᛚᛞ ᛈᚨᚷᛖ ᛟᛈᛖᚾᛋ. ᚦᛁᛋ ᛏᛁᛗᛖ ᚦᚢ ᚹᚱᛁᛏᛖᛋᛏ ᚨᚹᚨᚲᛖ.",
+        villainess: "ᚠᚨᛏᛖ ᛁᛋ ᚾᛟ ᛚᛟᚾᚷᛖᚱ ᛈᚱᛖ ᚲᚨᚱᚡᛖᛞ. ᚦᛖ ᚲᚺᛁᛋᛖᛚ ᛁᛋ ᚦᛁᚾᛖ.",
+        final: "ᚦᛖ ᛚᚨᛋᛏ ᚷᚨᛏᛖ ᚺᛖᚨᚱᛋ ᚦᚤ ᚺᛖᚨᚱᛏ. ᚹᚨᛚᚲ ᚨᚹᚨᚲᛖ."
       }
     };
 
@@ -3316,7 +3482,13 @@
 
       let thought;
       let advice;
-      if (state.lang === "en") {
+      if (state.lang === "rune") {
+        const runeDirection = clock.direction < 0 ? "ᛈᚨᛋᛏ" : clock.direction > 0 ? "ᚠᚢᛏᚢᚱᛖ" : "ᛈᚱᛖᛋᛖᚾᛏ";
+        thought = `ᚱᚢᚾᛖ ᛗᛁᚾᛞ: ${anchor ? "ᛗᛖᛗᛟᚱᚤ" : "ᛖᛗᛈᛏᚤ ᚨᚾᚲᚺᛟᚱ"} ${Math.round(memory.resonance * 100)}% -> ${runeDirection}.`;
+        advice = recommendation
+          ? `ᚱᛁᛏᚢᚨᛚ: ${modeName(recommendedMode)}. ᚦᛁᛋ ᛋᛁᚷᚾᚨᛚ ᛒᛁᚾᛞᛋ ᛋᛏᚱᛟᚾᚷᛖᚱ.`
+          : `ᚱᛁᛏᚢᚨᛚ ᛁᛋ ᚹᚺᛟᛚᛖ. ᛋᛏᚱᚨᛏᛖᚷᚤ: ${cognition.strategy}. ᚦᛖ ᚲᛚᛟᚲᚲ ᚨᛞᚨᛈᛏᛋ.`;
+      } else if (state.lang === "en") {
         thought = `I read ${anchor ? "your memory" : "the empty anchor"} as ${Math.round(memory.resonance * 100)}% resonance, aimed toward the ${directionText}.`;
         advice = recommendation
           ? `Suggested ritual: ${modeName(recommendedMode)}. The current choice still works, but this one fits the signal better.`
@@ -3667,7 +3839,8 @@
     }
 
     function renderText(resetReadout = false) {
-      document.documentElement.lang = state.lang === "zh" ? "zh" : state.lang;
+      document.documentElement.lang = state.lang === "zh" ? "zh" : state.lang === "rune" ? "und-Runr" : state.lang;
+      document.documentElement.classList.toggle("rune-mode", state.lang === "rune");
       document.querySelectorAll("[data-i18n]").forEach((node) => {
         node.textContent = t(node.dataset.i18n);
       });
@@ -4053,6 +4226,151 @@
       source.stop(start + duration);
     }
 
+    function runeStoneStrike(start, strength = 1, destination = state.masterGain) {
+      const audio = ensureAudio();
+      if (!audio || !destination) {
+        return;
+      }
+
+      const frequencies = [86, 129, 172, 258, 344];
+      const output = audio.createGain();
+      const filter = audio.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(380, start);
+      filter.frequency.exponentialRampToValueAtTime(120, start + 0.9);
+      filter.Q.value = 3.8;
+      output.gain.setValueAtTime(0.0001, start);
+      output.gain.exponentialRampToValueAtTime(0.12 * strength, start + 0.018);
+      output.gain.exponentialRampToValueAtTime(0.0001, start + 1.35);
+      filter.connect(output);
+      output.connect(destination);
+
+      frequencies.forEach((frequency, index) => {
+        const oscillator = audio.createOscillator();
+        oscillator.type = index % 2 ? "triangle" : "sine";
+        oscillator.frequency.setValueAtTime(frequency * (1 + index * 0.006), start);
+        oscillator.frequency.exponentialRampToValueAtTime(frequency * 0.985, start + 1.2);
+        oscillator.connect(filter);
+        oscillator.start(start + index * 0.012);
+        oscillator.stop(start + 1.42);
+      });
+
+      filteredNoise(start, 0.22, {
+        type: "bandpass",
+        from: 760,
+        to: 180,
+        q: 5,
+        volume: 0.035 * strength,
+        destination
+      });
+    }
+
+    function runeChant(start, duration, direction = 1, destination = state.masterGain) {
+      const audio = ensureAudio();
+      if (!audio || !destination) {
+        return;
+      }
+
+      const lowpass = audio.createBiquadFilter();
+      const gain = audio.createGain();
+      lowpass.type = "lowpass";
+      lowpass.frequency.setValueAtTime(520, start);
+      lowpass.frequency.exponentialRampToValueAtTime(direction < 0 ? 190 : 760, start + duration * 0.72);
+      lowpass.frequency.exponentialRampToValueAtTime(280, start + duration);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(0.105, start + 0.35);
+      gain.gain.exponentialRampToValueAtTime(0.055, start + duration * 0.76);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      lowpass.connect(gain);
+      gain.connect(destination);
+
+      const base = direction < 0 ? 55 : 65.41;
+      [1, 1.5, 2, 2.5].forEach((ratio, index) => {
+        const oscillator = audio.createOscillator();
+        oscillator.type = index === 0 ? "sawtooth" : "triangle";
+        oscillator.frequency.setValueAtTime(base * ratio, start);
+        oscillator.frequency.linearRampToValueAtTime(base * ratio * (direction < 0 ? 0.74 : 1.28), start + duration);
+        oscillator.detune.setValueAtTime((index - 1.5) * 7, start);
+        oscillator.connect(lowpass);
+        oscillator.start(start);
+        oscillator.stop(start + duration + 0.05);
+      });
+    }
+
+    function runeResonance(start, duration, direction = 1) {
+      const audio = ensureAudio();
+      if (!audio) {
+        return;
+      }
+
+      const delay = audio.createDelay(1.4);
+      const feedback = audio.createGain();
+      const wet = audio.createGain();
+      delay.delayTime.setValueAtTime(direction < 0 ? 0.54 : 0.38, start);
+      feedback.gain.value = 0.48;
+      wet.gain.value = 0.22;
+      delay.connect(feedback);
+      feedback.connect(delay);
+      delay.connect(wet);
+      wet.connect(state.masterGain);
+
+      runeChant(start, duration, direction, delay);
+      [174.61, 196, 220, 261.63, 349.23].forEach((frequency, index) => {
+        const offset = direction < 0 ? index * 0.11 : (4 - index) * 0.095;
+        tone(frequency, start + offset, 0.9, "sine", 0.045, delay);
+      });
+      for (let index = 0; index < 5; index += 1) {
+        runeStoneStrike(start + 0.16 + index * 0.34, 0.52, delay);
+      }
+    }
+
+    function playRuneWarpSound(direction, intensity, durationMs = 2800) {
+      const audio = ensureAudio();
+      if (!audio) {
+        return;
+      }
+
+      const now = audio.currentTime;
+      const duration = prefersReducedMotion.matches ? 1.2 : clamp(durationMs / 1000, 2.3, 4.9);
+      runeStoneStrike(now, 0.95);
+      runeChant(now, duration, direction || 1);
+      runeResonance(now + 0.08, duration * 0.9, direction || 1);
+      filteredNoise(now + 0.04, duration, {
+        type: "bandpass",
+        from: direction < 0 ? 1100 : 150,
+        to: direction < 0 ? 140 : 1280,
+        q: 2.2,
+        volume: clamp(0.04 + intensity * 0.002, 0.045, 0.13),
+        reverseEnvelope: true
+      });
+      [43.65, 65.41, 98, 130.81].forEach((frequency, index) => {
+        tone(frequency, now + index * 0.09, duration * 0.86, index % 2 ? "triangle" : "sine", 0.04);
+      });
+    }
+
+    function playRuneArrivalSound() {
+      const audio = ensureAudio();
+      if (!audio) {
+        return;
+      }
+
+      const now = audio.currentTime;
+      runeStoneStrike(now, 1.15);
+      runeStoneStrike(now + 0.28, 0.72);
+      runeChant(now, 1.65, -1);
+      filteredNoise(now + 0.06, 1.1, {
+        type: "lowpass",
+        from: 980,
+        to: 96,
+        q: 1.4,
+        volume: 0.08,
+        reverseEnvelope: true
+      });
+      [220, 174.61, 146.83, 110, 87.31].forEach((frequency, index) => {
+        tone(frequency, now + 0.12 + index * 0.11, 1.2, "sine", 0.055);
+      });
+    }
+
     function playWarpSound(direction, intensity, durationMs = 2800) {
       const audio = ensureAudio();
       if (!audio) {
@@ -4107,6 +4425,9 @@
       shimmer(now + 0.12, 1.4, direction || 1);
       noiseSweep(now + 0.05, duration, direction || 1);
       magneticLock(now + duration - 0.18);
+      if (state.lang === "rune") {
+        playRuneWarpSound(direction || 1, intensity, durationMs);
+      }
     }
 
     function playArrivalSound() {
@@ -4133,6 +4454,9 @@
       });
       tone(49, now, 1.2, "triangle", 0.075);
       tone(98, now + 0.18, 1.05, "sine", 0.052);
+      if (state.lang === "rune") {
+        playRuneArrivalSound();
+      }
     }
 
     function updateSoundToggle() {
@@ -4350,9 +4674,11 @@
       }
       state.lastMatrix = time;
 
-      const chars = state.lang === "zh"
-        ? "重生穿越回归改命因果红线镜书010101"
-        : "REBIRTHFATEMIRRORTHREAD010101<>[]{}";
+      const chars = state.lang === "rune"
+        ? "ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ010101"
+        : state.lang === "zh"
+          ? "重生穿越回归改命因果红线镜书010101"
+          : "REBIRTHFATEMIRRORTHREAD010101<>[]{}";
 
       matrixCtx.fillStyle = `rgba(5, 4, 7, ${state.energy > 10 ? 0.17 : 0.28})`;
       matrixCtx.fillRect(0, 0, state.width, state.height);
